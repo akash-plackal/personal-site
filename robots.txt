@@ -1,4 +1,4 @@
-# https://akashplackal.com — robots.txt
+# Robots rules for https://akashplackal.com
 # Allow all well-behaved crawlers.
 
 User-agent: *

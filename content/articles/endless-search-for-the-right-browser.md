@@ -1,6 +1,6 @@
 ---
 title: An Endless Search for the Right Browser
-description: A developer's honest comparison of Firefox, Chrome, Safari, Orion, Zen, Brave, Helium, and Vim-style browsers — what worked, what broke, and where I landed.
+description: I tried Firefox, Chrome, Safari, Orion, Zen, Brave, Helium, and Vim-style browsers. Here’s what worked, what broke, and where I landed.
 date: 2026-04-25
 slug: endless-search-for-the-right-browser
 hero: /assets/articles/browser-search-hero.svg

@@ -1,6 +1,6 @@
 ---
 title: Neovim + Tmux for Focused Sessions
-description: Field notes on a repeatable Neovim and tmux terminal workflow — pane layouts, command depth over plugin count, and the small habits that keep terminal sessions focused.
+description: Notes on a repeatable Neovim and tmux workflow, from arranging panes to learning commands deeply and building habits that keep terminal sessions focused.
 date: 2026-01-17
 slug: neovim-tmux-focused-sessions
 hero: /assets/articles/terminal-flow.svg

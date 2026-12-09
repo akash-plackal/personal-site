@@ -1,6 +1,6 @@
 ---
 title: "Niri WM: The Best Way to Use a Computer"
-description: An intro to Niri — a scrollable-tiling Wayland window manager that pairs the focus of i3 with horizontal scrolling workspaces. Why I switched from i3 and macOS.
+description: An introduction to Niri, a Wayland window manager that combines the focus of i3 with horizontally scrolling workspaces, and why I switched from i3 and macOS.
 date: 2026-04-25
 slug: niri-wm-best-way-to-use-a-computer
 hero: /assets/articles/niri_demo.mp4
@@ -11,7 +11,7 @@ heroHeight: 293
 ogImage: /assets/hero-avatar-640.avif
 ogImageWidth: 640
 ogImageHeight: 640
-ogImageAlt: Akash Plackal — writing about Niri WM and Linux desktops.
+ogImageAlt: Akash Plackal, author of an article on Niri and Linux desktops.
 tags:
   - Linux
   - Niri

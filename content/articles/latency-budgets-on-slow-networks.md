@@ -1,6 +1,6 @@
 ---
 title: Latency Budgets on Slow Networks
-description: Practical notes on setting request, byte, and latency budgets for real users on slow links — with concrete heuristics for HTTP/2, HTTP/3, and bad Wi-Fi.
+description: How to set request, byte, and latency budgets for users on slow connections, with practical guidelines for HTTP/2, HTTP/3, and unreliable Wi-Fi.
 date: 2025-12-09
 slug: latency-budgets-on-slow-networks
 hero: /assets/articles/latency-map.svg

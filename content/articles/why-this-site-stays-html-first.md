@@ -1,6 +1,6 @@
 ---
 title: Why This Site Stays HTML-First
-description: Why this personal site stays HTML-first — meaningful content in the first response, optional JavaScript, strict performance budgets, and reliability over novelty.
+description: Why I keep this site HTML-first, with meaningful content in the first response, optional JavaScript, and strict performance budgets.
 date: 2026-02-11
 slug: why-this-site-stays-html-first
 hero: /assets/articles/signal-grid.svg

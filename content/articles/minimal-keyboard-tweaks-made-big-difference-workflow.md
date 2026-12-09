@@ -1,6 +1,6 @@
 ---
 title: Minimal Keyboard Tweaks That Made a Big Impact
-description: A developer's guide to ergonomic key remapping with tap-hold behavior — Caps Lock as Escape and Control, home-row mods, and tweaks that cut hand movement for Vim users.
+description: A guide to reducing hand movement in Vim with tap-hold key mappings, including Caps Lock as Escape and Control and modifiers on the home row.
 date: 2026-02-11
 slug: minimal-keyboard-tweaks-made-big-difference-workflow
 hero: /assets/articles/keyboard-remap-hero.svg

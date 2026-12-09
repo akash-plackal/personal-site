@@ -364,7 +364,7 @@ function renderArticleJsonLd(article) {
     isPartOf: {
       '@type': 'Blog',
       '@id': `${SITE_ORIGIN}/writing/#blog`,
-      name: 'Akash Plackal — Writing',
+      name: 'Writing by Akash Plackal',
       url: `${SITE_ORIGIN}/writing/`,
     },
   };
