@@ -36,7 +36,8 @@ Then open =http://localhost:8080=.
 ** Build system notes
 
 - CSS source lives in =src/styles/=
-- Shared design tokens live in =src/styles/shared/tokens.css=
+- See [[file:DESIGN.md][DESIGN.md]] for the shared type, radius, and component rules
+- Shared design tokens live in =src/styles/shared/tokens.css= and =src/styles/shared/scale.css=
 - HTML can include shared fragments with =<include src="/src/partials/...">=
 - Articles live in =content/articles/*.md= with front matter for title, date, description, slug, and hero data
 - Stylesheets marked with =data-inline= are bundled and injected as inline =<style>= tags during the build

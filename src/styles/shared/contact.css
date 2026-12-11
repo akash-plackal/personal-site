@@ -9,15 +9,14 @@
   padding: 0;
 }
 
-.contact-nav-button:hover,
-.contact-nav-button:focus-visible {
+.contact-nav-button:is(:hover, :focus-visible) {
   color: var(--fg);
   outline: none;
 }
 
 .contact-dialog {
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   color: var(--fg);
   padding: 0;
@@ -56,7 +55,7 @@
 
 .contact-header h2 {
   margin: 0;
-  font-size: 1.42rem;
+  font-size: var(--text-heading);
   letter-spacing: -0.01em;
   color: var(--fg);
   line-height: 1.15;
@@ -65,7 +64,7 @@
 .contact-eyebrow {
   margin: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -75,7 +74,7 @@
   border: 1px solid transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 1.3rem;
+  font-size: var(--text-symbol);
   line-height: 1;
   cursor: pointer;
   width: 2rem;
@@ -83,12 +82,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
 }
 
-.contact-close:hover,
-.contact-close:focus-visible {
+.contact-close:is(:hover, :focus-visible) {
   color: var(--fg);
   border-color: var(--line);
   background: rgba(159, 179, 120, 0.1);
@@ -111,7 +109,7 @@
   gap: 0.6rem;
   padding: 0.55rem 0.6rem 0.55rem 0.8rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   background: rgba(20, 26, 21, 0.55);
   min-width: 0;
   transition:
@@ -119,12 +117,16 @@
     background-color 160ms ease-out;
 }
 
-.contact-direct-label {
-  font-size: 0.72rem;
+.contact-direct-label,
+.contact-label {
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 700;
+}
+
+.contact-direct-label {
   flex: 0 0 auto;
   min-width: 3.4rem;
 }
@@ -133,7 +135,7 @@
   flex: 1 1 auto;
   min-width: 0;
   color: var(--fg);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   user-select: all;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -151,21 +153,19 @@
   font: inherit;
   cursor: pointer;
   padding: 0.36rem 0.7rem;
-  border-radius: 0.42rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--line);
   background: rgba(159, 179, 120, 0.1);
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: var(--text-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 700;
   transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
 }
 
-.contact-copy:hover,
-.contact-copy:focus-visible,
-.contact-resume:hover .contact-resume-cta,
-.contact-resume:focus-visible .contact-resume-cta {
+.contact-copy:is(:hover, :focus-visible),
+.contact-resume:is(:hover, :focus-visible) .contact-resume-cta {
   outline: none;
   color: var(--fg);
   border-color: var(--ring-outer);
@@ -186,8 +186,7 @@
   cursor: pointer;
 }
 
-.contact-resume:hover,
-.contact-resume:focus-visible {
+.contact-resume:is(:hover, :focus-visible) {
   outline: none;
   border-color: var(--ring-outer);
   background: rgba(20, 26, 21, 0.78);
@@ -198,21 +197,12 @@
   gap: 0.34rem;
 }
 
-.contact-label {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.contact-field input,
-.contact-field textarea {
+.contact-field :is(input, textarea) {
   font: inherit;
   color: var(--fg);
   background: rgba(20, 26, 21, 0.55);
   border: 1px solid var(--line);
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   padding: 0.6rem 0.75rem;
   width: 100%;
   resize: vertical;
@@ -227,8 +217,7 @@
   line-height: 1.45;
 }
 
-.contact-field input:focus-visible,
-.contact-field textarea:focus-visible {
+.contact-field :is(input, textarea):focus-visible {
   outline: none;
   border-color: var(--ring-outer);
   background: rgba(20, 26, 21, 0.85);
@@ -244,10 +233,9 @@
 
 .contact-btn {
   font: inherit;
-  font-family: inherit;
   cursor: pointer;
   padding: 0.58rem 1.05rem;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--line);
   font-weight: 600;
   letter-spacing: -0.005em;
@@ -264,8 +252,7 @@
   color: var(--muted);
 }
 
-.contact-btn-secondary:hover,
-.contact-btn-secondary:focus-visible {
+.contact-btn-secondary:is(:hover, :focus-visible) {
   outline: none;
   color: var(--fg);
   border-color: var(--ring-outer);
@@ -278,8 +265,7 @@
   color: var(--fg);
 }
 
-.contact-btn-primary:hover,
-.contact-btn-primary:focus-visible {
+.contact-btn-primary:is(:hover, :focus-visible) {
   outline: none;
   border-color: var(--ring-outer);
   background: rgba(159, 179, 120, 0.3);
@@ -293,14 +279,6 @@
     gap: 0.9rem;
   }
 
-  .contact-header h2 {
-    font-size: 1.25rem;
-  }
-
-  .contact-eyebrow {
-    font-size: 0.86rem;
-  }
-
   .contact-direct {
     flex-wrap: wrap;
     gap: 0.4rem 0.6rem;
@@ -309,12 +287,7 @@
 
   .contact-direct-label {
     flex: 0 0 100%;
-    font-size: 0.68rem;
     min-width: 0;
-  }
-
-  .contact-email {
-    flex: 1 1 auto;
   }
 
   .contact-actions {

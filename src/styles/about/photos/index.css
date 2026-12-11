@@ -18,116 +18,12 @@ body {
   margin-inline: auto;
   padding: 1.25rem;
   min-height: 100vh;
-  font: 16px/1.5 var(--font-main);
+  font: var(--text-base)/1.5 var(--font-main);
 }
 
 a {
   color: var(--link);
   text-underline-offset: 0.15em;
-}
-
-/* ── Shared site header, matching the other pages. ─────────────── */
-.site-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.brand {
-  color: var(--fg);
-  text-decoration: none;
-  font-size: 1.55rem;
-  letter-spacing: 0.01em;
-  font-weight: 600;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  justify-content: flex-end;
-  font-size: 0.96rem;
-}
-
-.site-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-  --shape-radius: 30%;
-  --shape-pad-inline: 0.72rem;
-  --shape-pad-block: 0.3rem;
-  transition:
-    color 160ms ease-out,
-    transform 380ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    text-decoration-color 120ms ease-out;
-}
-
-.site-nav a::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(100% + var(--shape-pad-inline));
-  height: calc(100% + var(--shape-pad-block));
-  border-radius: var(--shape-radius);
-  background: rgba(159, 179, 120, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.32);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, -50%) scale(0.88);
-  transform-origin: center;
-  transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.site-nav a:hover::before,
-.site-nav a:focus-visible::before,
-.site-nav a[aria-current="page"]::before {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    opacity 170ms ease-out,
-    visibility 0s;
-}
-
-.site-nav a:hover,
-.site-nav a:focus-visible,
-.site-nav a[aria-current="page"] {
-  color: var(--fg);
-  text-decoration-color: transparent;
-  transform: translateY(-1px);
-}
-
-html:active-view-transition .site-nav a {
-  transform: none;
-}
-
-html:active-view-transition .site-nav a::before {
-  opacity: 0;
-  visibility: hidden;
-  transition: none;
-}
-
-@media (max-width: 40rem) {
-  .site-header {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 1.5rem;
-  }
-
-  .site-nav {
-    justify-content: flex-start;
-  }
 }
 
 /* ── Intro (liquid-glass card) ─────────────────────────────────── */
@@ -136,7 +32,7 @@ html:active-view-transition .site-nav a::before {
   margin: 0.5rem 0 0;
   padding: 1.5rem 1.6rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1.1rem;
+  border-radius: var(--radius-panel);
   background: rgba(255, 255, 255, 0.035);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -157,7 +53,7 @@ html:active-view-transition .site-nav a::before {
 
 .photos-intro h1 {
   margin: 0 0 0.4rem;
-  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-size: var(--text-title);
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -200,7 +96,7 @@ html:active-view-transition .site-nav a::before {
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   overflow: hidden;
   cursor: zoom-in;
@@ -294,14 +190,14 @@ html:active-view-transition .site-nav a::before {
 .lb-img {
   max-width: min(100%, 1400px);
   max-height: 100%;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-control);
   box-shadow: 0 26px 72px rgba(0, 0, 0, 0.6);
 }
 
 .lb-status {
   margin: 0;
   text-align: center;
-  font-size: 0.9rem;
+  font-size: var(--text-base);
 }
 
 .lb-status[data-loading]::before {
@@ -325,7 +221,7 @@ html:active-view-transition .site-nav a::before {
 .lb-caption {
   position: absolute;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: inherit;
   background: rgba(255, 255, 255, 0.08);
   box-shadow:
@@ -388,7 +284,7 @@ html:active-view-transition .site-nav a::before {
   transform: translateX(-50%);
   margin: 0;
   padding: 0.42rem 0.95rem;
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   letter-spacing: 0.09em;
   font-variant-numeric: tabular-nums;
 }

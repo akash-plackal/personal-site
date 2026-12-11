@@ -649,7 +649,28 @@ async function loadArticles() {
   return articles;
 }
 
-function inlineBundledStyles(html, fromFile) {
+function designScaleVisitor(code) {
+  const values = new Map();
+  transformCss({
+    code,
+    visitor: {
+      Declaration: {
+        custom({ name, value }) { values.set(name, value); },
+      },
+    },
+  });
+
+  // The scale consists of constants, not theme or component overrides.
+  // Inline only those constants so every page doesn't ship the full scale.
+  return {
+    Declaration: {
+      custom({ name }) { if (values.has(name)) return []; },
+    },
+    VariableExit({ name }) { return values.get(name.ident); },
+  };
+}
+
+function inlineBundledStyles(html, fromFile, visitor) {
   return html.replace(/<link\b([^>]*?)data-inline(?:=(?:"[^"]*"|'[^']*'))?([^>]*)>/gi, (full, before, after) => {
     const attrs = `${before} ${after}`;
     const hrefMatch = attrs.match(/href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
@@ -663,6 +684,7 @@ function inlineBundledStyles(html, fromFile) {
       filename,
       minify: true,
       sourceMap: false,
+      visitor,
       targets: {
         safari: 16 << 16,
         chrome: 111 << 16,
@@ -870,6 +892,7 @@ async function main() {
   await buildHeadersFile(articles, assetFingerprints);
   const topics = collectTopics(articles);
   const htmlFiles = await gatherHtmlFiles();
+  const styleVisitor = designScaleVisitor(await fs.readFile(path.join(ROOT_DIR, 'src/styles/shared/scale.css')));
 
   for (const src of htmlFiles) {
     const rel = path.relative(ROOT_DIR, src);
@@ -887,7 +910,7 @@ async function main() {
 
     const marked = markCurrentNav(included.html, rel);
     const fingerprinted = fingerprintAssets(marked, assetFingerprints);
-    const inlined = inlineBundledStyles(fingerprinted, src);
+    const inlined = inlineBundledStyles(fingerprinted, src, styleVisitor);
     const minified = await minifyHtml(inlined);
     await fs.writeFile(dest, minified);
   }
@@ -917,7 +940,7 @@ async function main() {
     ]).process(raw, { sync: true });
 
     const fingerprinted = fingerprintAssets(included.html, assetFingerprints);
-    const inlined = inlineBundledStyles(fingerprinted, ARTICLE_TEMPLATE);
+    const inlined = inlineBundledStyles(fingerprinted, ARTICLE_TEMPLATE, styleVisitor);
     const minified = await minifyHtml(inlined);
     await fs.writeFile(dest, minified);
   }

@@ -1,0 +1,10 @@
+.chip {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 0.22rem 0.56rem;
+  font-size: var(--text-base);
+  line-height: 1.1;
+}

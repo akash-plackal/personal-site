@@ -1,5 +1,6 @@
+@import "scale.css";
+
 :root {
-  --font-main: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
   --bg: #141a15;
   --surface: #1d2520;
   --fg: #d5d9c8;
@@ -9,6 +10,43 @@
   --ring-outer: #8daa7f;
   --selection-bg: #324036;
   --selection-fg: #e7ebdc;
+  --hover-fill: rgba(159, 179, 120, 0.12);
+  --hover-edge: rgba(159, 179, 120, 0.32);
+
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-spring: linear(
+    0,
+    0.063 3.5%,
+    0.396 9.3%,
+    0.756 15.3%,
+    0.94 19%,
+    1.026 22.2%,
+    1.073 25%,
+    1.089 27.7%,
+    1.069 32%,
+    1.035 37%,
+    1.011 43%,
+    1.001 53%,
+    1
+  );
+  --ease-spring-strong: linear(
+    0,
+    0.049 2.7%,
+    0.272 6.4%,
+    0.668 12%,
+    0.895 16%,
+    1.028 19.2%,
+    1.115 22%,
+    1.157 24.6%,
+    1.163 26.8%,
+    1.139 30%,
+    1.084 34%,
+    1.04 38.4%,
+    1.011 44%,
+    0.998 51%,
+    1.001 62%,
+    1
+  );
 }
 
 html {

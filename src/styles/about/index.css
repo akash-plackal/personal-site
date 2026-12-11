@@ -1,10 +1,10 @@
 @import "../shared/tokens.css";
 @import "../shared/contact.css";
 @import "../shared/glass-header.css";
+@import "../shared/chips.css";
 
 html {
   background: var(--bg);
-  --spring: linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1);
 }
 
 @keyframes title-enter {
@@ -76,7 +76,7 @@ html {
 
 ::view-transition-group(hero-avatar) {
   animation-duration: 420ms;
-  animation-timing-function: var(--spring);
+  animation-timing-function: var(--ease-spring);
 }
 
 ::view-transition-old(hero-avatar),
@@ -140,31 +140,31 @@ h1,
 }
 
 ::view-transition-new(about-title) {
-  animation: title-enter 600ms cubic-bezier(0.05, 0.7, 0.1, 1) 80ms both;
+  animation: title-enter 600ms var(--ease-enter) 80ms both;
 }
 
 ::view-transition-new(about-intro) {
-  animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 180ms both;
+  animation: lead-enter 550ms var(--ease-enter) 180ms both;
 }
 
 ::view-transition-new(about-chips) {
-  animation: chips-enter 500ms linear(0, 0.049 2.7%, 0.272 6.4%, 0.668 12%, 0.895 16%, 1.028 19.2%, 1.115 22%, 1.157 24.6%, 1.163 26.8%, 1.139 30%, 1.084 34%, 1.04 38.4%, 1.011 44%, 0.998 51%, 1.001 62%, 1) 420ms both;
+  animation: chips-enter 500ms var(--ease-spring-strong) 420ms both;
 }
 
 ::view-transition-new(about-site-title) {
-  animation: title-enter 600ms cubic-bezier(0.05, 0.7, 0.1, 1) 300ms both;
+  animation: title-enter 600ms var(--ease-enter) 300ms both;
 }
 
 ::view-transition-new(about-note-1) {
-  animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 380ms both;
+  animation: lead-enter 550ms var(--ease-enter) 380ms both;
 }
 
 ::view-transition-new(about-note-2) {
-  animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 450ms both;
+  animation: lead-enter 550ms var(--ease-enter) 450ms both;
 }
 
 ::view-transition-new(about-note-3) {
-  animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 520ms both;
+  animation: lead-enter 550ms var(--ease-enter) 520ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,45 +183,9 @@ body {
   max-width: 50rem;
   margin-inline: auto;
   min-height: 100vh;
-  font: 16px/1.45 var(--font-main);
+  font: var(--text-base)/1.45 var(--font-main);
   color: var(--fg);
   background: var(--bg);
-}
-
-.site-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.brand {
-  color: var(--fg);
-  text-decoration: none;
-  font-size: 1.55rem;
-  letter-spacing: 0.01em;
-  font-weight: 600;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  justify-content: flex-end;
-  font-size: 0.96rem;
-}
-
-.site-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-}
-
-.site-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
-  color: var(--fg);
 }
 
 .hero {
@@ -240,7 +204,7 @@ body {
 
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 3.8rem);
+  font-size: var(--text-display);
   line-height: 0.97;
   letter-spacing: -0.02em;
 }
@@ -248,7 +212,7 @@ h1 {
 .intro {
   margin: 0;
   max-width: 33ch;
-  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-size: var(--text-intro);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -266,7 +230,7 @@ h1 {
   display: block;
   width: min(100%, 22rem);
   height: auto;
-  border-radius: 0.55rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -280,82 +244,55 @@ a {
 }
 
 main>p:last-of-type a {
+  --shape-radius: var(--shape-arch);
+  --shape-pad-block: 0.36rem;
   position: relative;
   display: inline-block;
   isolation: isolate;
-}
-
-.site-nav a,
-main>p:last-of-type a {
   transition:
     color 160ms ease-out,
-    transform 380ms var(--spring),
+    transform 380ms var(--ease-spring),
     text-decoration-color 120ms ease-out;
 }
 
-.site-nav a {
-  --shape-radius: 30%;
-  --shape-pad-inline: 0.72rem;
-  --shape-pad-block: 0.3rem;
-}
-
-main>p:last-of-type a {
-  --shape-radius: 999px 999px 0.34rem 0.34rem / 100% 100% 24% 24%;
-  --shape-pad-inline: 0.62rem;
-  --shape-pad-block: 0.36rem;
-}
-
 /* Shared hover halo; the CTA overrides its shape and blur below. */
-.site-nav a::before,
-main>p:last-of-type a::before,
-.accordion summary::before,
-.accordion-button::before {
+:where(main>p:last-of-type a, .accordion summary, .accordion-button)::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
   width: calc(100% + var(--shape-pad-inline, 0.62rem));
   height: calc(100% + var(--shape-pad-block, 0.28rem));
-  border-radius: var(--shape-radius, 999px);
-  background: rgba(159, 179, 120, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.32);
+  border-radius: var(--shape-radius, var(--radius-pill));
+  background: var(--hover-fill);
+  box-shadow: inset 0 0 0 1px var(--hover-edge);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
-  transform-origin: center;
   transition:
-    transform 400ms var(--spring),
+    transform 400ms var(--ease-spring),
     opacity 170ms ease-out,
     visibility 0s 170ms;
   pointer-events: none;
   z-index: -1;
 }
 
-.site-nav a:is(:hover, :focus-visible, [aria-current="page"])::before,
-main>p:last-of-type a:is(:hover, :focus-visible)::before,
-.accordion summary:is(:hover, :focus-visible)::before,
-.accordion-button:is(:hover, :focus-visible)::before {
+:where(main>p:last-of-type a, .accordion summary, .accordion-button):is(:hover, :focus-visible)::before {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms var(--spring),
-    opacity 170ms ease-out,
-    visibility 0s;
+  transition-delay: 0s;
 }
 
-.site-nav a:is(:hover, :focus-visible, [aria-current="page"]),
 main>p:last-of-type a:is(:hover, :focus-visible) {
   text-decoration-color: transparent;
   transform: translateY(-1px);
 }
 
-html:active-view-transition .site-nav a,
 html:active-view-transition main>p:last-of-type a {
   transform: none;
 }
 
-html:active-view-transition .site-nav a::before,
 html:active-view-transition main>p:last-of-type a::before {
   opacity: 0;
   visibility: hidden;
@@ -375,7 +312,7 @@ p {
 .about-site h2,
 .stack h2 {
   margin: 0 0 1.05rem;
-  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-size: var(--text-section);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -383,9 +320,8 @@ p {
 .about-note {
   margin: 0;
   max-width: 68ch;
-  font-size: clamp(1rem, 1.55vw, 1.13rem);
+  font-size: var(--text-copy);
   line-height: 1.5;
-  color: var(--muted);
 }
 
 .about-note+.about-note {
@@ -410,15 +346,14 @@ p {
   margin-top: 0.9rem;
 }
 
-.chip,
 .stack-list li {
   display: inline-block;
   border: 1px solid var(--line);
-  border-radius: 0.72rem;
-  background: var(--surface);
-  color: var(--muted);
-  padding: 0.22rem 0.56rem;
-  font-size: 0.93rem;
+  border-radius: var(--radius-control);
+  background: rgba(159, 179, 120, 0.08);
+  color: var(--fg);
+  padding: 0.32rem 0.64rem;
+  font-size: var(--text-base);
   line-height: 1.1;
 }
 
@@ -433,24 +368,24 @@ p {
   padding: 1.35rem 1.4rem;
 }
 
-.profile-kicker {
+.profile-kicker,
+.accordion-kicker,
+.use-stack-label {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--text-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 700;
 }
 
-.about-profile h2.profile-kicker {
+h2.profile-kicker {
   margin: 0 0 0.55rem;
-  font-size: 0.74rem;
   line-height: 1.15;
-  letter-spacing: 0.1em;
 }
 
 .profile-name {
   margin: 0 0 0.1rem;
-  font-size: clamp(1.7rem, 4.4vw, 2.3rem);
+  font-size: var(--text-profile-name);
   line-height: 1.02;
   letter-spacing: -0.02em;
   color: var(--fg);
@@ -459,12 +394,11 @@ p {
 
 .profile-said {
   margin: 0 0 1.2rem;
-  font-size: 0.96rem;
 }
 
 .profile-said code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 0.85em;
+  font-family: var(--font-mono);
+  font-size: var(--text-compact);
   color: var(--fg);
 }
 
@@ -517,9 +451,9 @@ p {
 
   .stack-filters label {
     padding: 0.55rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--muted);
-    font-size: 0.88rem;
+    font-size: var(--text-base);
     text-transform: uppercase;
     cursor: pointer;
   }
@@ -534,8 +468,8 @@ p {
   }
 
   .stack-filters label:has(:checked) {
-    background: rgba(159, 179, 120, 0.12);
-    box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.32);
+    background: var(--hover-fill);
+    box-shadow: inset 0 0 0 1px var(--hover-edge);
   }
 
   .stack-filters label:has(:focus-visible) {
@@ -562,23 +496,17 @@ p {
   margin: 0;
 }
 
-.stack-list li {
-  padding: 0.32rem 0.64rem;
-  background: rgba(159, 179, 120, 0.08);
-  color: var(--fg);
-}
-
 .panel {
   background: rgba(29, 37, 32, 0.52);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   padding: 1rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-.panel h2 {
+.setup-card h2 {
   margin: 0 0 0.85rem;
-  font-size: 1.15rem;
+  font-size: var(--text-copy);
   line-height: 1.15;
   letter-spacing: 0.01em;
 }
@@ -592,7 +520,7 @@ p {
 
 .accordion {
   border: 1px solid rgba(70, 82, 71, 0.58);
-  border-radius: 1.05rem;
+  border-radius: var(--radius-panel);
   background: rgba(29, 37, 32, 0.34);
   overflow: clip;
   transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
@@ -616,10 +544,10 @@ p {
   gap: 1rem;
   position: relative;
   isolation: isolate;
-  --shape-radius: 0.95rem;
+  --shape-radius: var(--radius-panel);
   --shape-pad-inline: -0.05rem;
   --shape-pad-block: -0.05rem;
-  transition: transform 380ms var(--spring), background-color 160ms ease-out;
+  transition: transform 380ms var(--ease-spring), background-color 160ms ease-out;
 }
 
 .accordion summary:is(:hover, :focus-visible) {
@@ -639,40 +567,32 @@ p {
 }
 
 .accordion-title {
-  font-size: 1.52rem;
+  font-size: var(--text-heading);
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: inherit;
   font-weight: 600;
 }
 
-.accordion-kicker {
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
 .accordion-chevron {
   width: 2.15rem;
   height: 2.15rem;
   border: 1px solid rgba(141, 170, 127, 0.72);
-  border-radius: 0.46rem;
+  border-radius: var(--radius-control);
   color: var(--link);
   background: rgba(159, 179, 120, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-ui);
   line-height: 1;
 }
 
 .accordion-icon-plus,
 .accordion-icon-minus {
   display: block;
-  font-size: 1.5rem;
+  font-size: var(--text-mark);
   font-weight: 300;
   line-height: 1;
   transform: none;
@@ -698,9 +618,7 @@ p {
 
 .accordion-body p {
   margin: 0.8rem 0 0.15rem;
-  max-width: 66ch;
-  color: var(--muted);
-  font-size: 1.02rem;
+  font-size: var(--text-base);
   line-height: 1.6;
 }
 
@@ -722,7 +640,7 @@ p {
   min-width: 0;
   padding: 0.9rem;
   border: 1px solid rgba(70, 82, 71, 0.72);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-panel);
   background: rgba(20, 26, 21, 0.42);
 }
 
@@ -737,7 +655,7 @@ p {
 .use-card-title {
   margin: 0;
   color: var(--fg);
-  font-size: 1.12rem;
+  font-size: var(--text-copy);
   line-height: 1.15;
 }
 
@@ -764,7 +682,7 @@ p {
   top: 0.62rem;
   width: 0.34rem;
   height: 0.34rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--link);
   box-shadow: 0 0 0 0.18rem rgba(159, 179, 120, 0.1);
 }
@@ -775,7 +693,6 @@ p {
 
 .use-item-meta {
   color: var(--muted);
-  font-size: 0.9rem;
   line-height: 1.3;
 }
 
@@ -791,11 +708,7 @@ p {
 }
 
 .use-stack-label {
-  color: var(--muted);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
-  font-weight: 700;
   margin: 0;
 }
 
@@ -809,7 +722,7 @@ p {
 }
 
 .accordion-button {
-  --button-radius: 0.82rem;
+  --button-radius: 0.875rem;
   display: inline-block;
   max-width: 100%;
   text-decoration: none;
@@ -893,14 +806,14 @@ p {
 
 .accordion-button-kicker {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--text-label);
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 
 .accordion-button-label {
-  font-size: clamp(1.02rem, 2.5vw, 1.34rem);
+  font-size: var(--text-keycap);
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--selection-fg);
@@ -967,8 +880,8 @@ p {
     offset-path: border-box;
     offset-rotate: 0deg;
     offset-distance: var(--deco-from, 0%);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    font-size: calc(1.25rem * var(--deco-scale, 1));
+    font-family: var(--font-mono);
+    font-size: calc(var(--text-symbol) * var(--deco-scale, 1));
     font-weight: 700;
     line-height: 1;
     color: var(--deco-color, var(--link));
@@ -1057,11 +970,11 @@ p {
   margin: 0;
   padding: 1rem;
   border: 1px solid rgba(70, 82, 71, 0.72);
-  border-radius: 0.85rem;
+  border-radius: var(--radius-panel);
   background: rgba(20, 26, 21, 0.42);
   color: var(--fg);
   overflow-x: auto;
-  font-size: 0.83rem;
+  font-size: var(--text-setup);
   line-height: 1.28;
   white-space: pre;
 }
@@ -1069,16 +982,4 @@ p {
 ::selection {
   color: var(--selection-fg);
   background: var(--selection-bg);
-}
-
-@media (max-width: 40rem) {
-  .site-header {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 1.5rem;
-  }
-
-  .site-nav {
-    justify-content: flex-start;
-  }
 }
