@@ -4,6 +4,7 @@
 
 html {
   background: var(--bg);
+  --spring: linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1);
 }
 
 @keyframes title-enter {
@@ -75,7 +76,7 @@ html {
 
 ::view-transition-group(hero-avatar) {
   animation-duration: 420ms;
-  animation-timing-function: linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1);
+  animation-timing-function: var(--spring);
 }
 
 ::view-transition-old(hero-avatar),
@@ -130,10 +131,6 @@ h1 {
   view-transition-name: about-note-3;
 }
 
-.about-site .about-note:nth-of-type(4) {
-  view-transition-name: about-note-4;
-}
-
 h1,
 .intro,
 .chips,
@@ -168,10 +165,6 @@ h1,
 
 ::view-transition-new(about-note-3) {
   animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 520ms both;
-}
-
-::view-transition-new(about-note-4) {
-  animation: lead-enter 550ms cubic-bezier(0.05, 0.7, 0.1, 1) 590ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,9 +220,7 @@ body {
   isolation: isolate;
 }
 
-.site-nav a:hover,
-.site-nav a:focus-visible,
-.site-nav a[aria-current="page"] {
+.site-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
   color: var(--fg);
 }
 
@@ -298,7 +289,7 @@ main>p:last-of-type a {
 main>p:last-of-type a {
   transition:
     color 160ms ease-out,
-    transform 380ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
+    transform 380ms var(--spring),
     text-decoration-color 120ms ease-out;
 }
 
@@ -314,8 +305,11 @@ main>p:last-of-type a {
   --shape-pad-block: 0.36rem;
 }
 
+/* Shared hover halo; the CTA overrides its shape and blur below. */
 .site-nav a::before,
-main>p:last-of-type a::before {
+main>p:last-of-type a::before,
+.accordion summary::before,
+.accordion-button::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -330,32 +324,28 @@ main>p:last-of-type a::before {
   transform: translate(-50%, -50%) scale(0.88);
   transform-origin: center;
   transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
+    transform 400ms var(--spring),
     opacity 170ms ease-out,
     visibility 0s 170ms;
   pointer-events: none;
   z-index: -1;
 }
 
-.site-nav a:hover::before,
-.site-nav a:focus-visible::before,
-.site-nav a[aria-current="page"]::before,
-main>p:last-of-type a:hover::before,
-main>p:last-of-type a:focus-visible::before {
+.site-nav a:is(:hover, :focus-visible, [aria-current="page"])::before,
+main>p:last-of-type a:is(:hover, :focus-visible)::before,
+.accordion summary:is(:hover, :focus-visible)::before,
+.accordion-button:is(:hover, :focus-visible)::before {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
   transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
+    transform 400ms var(--spring),
     opacity 170ms ease-out,
     visibility 0s;
 }
 
-.site-nav a:hover,
-.site-nav a:focus-visible,
-.site-nav a[aria-current="page"],
-main>p:last-of-type a:hover,
-main>p:last-of-type a:focus-visible {
+.site-nav a:is(:hover, :focus-visible, [aria-current="page"]),
+main>p:last-of-type a:is(:hover, :focus-visible) {
   text-decoration-color: transparent;
   transform: translateY(-1px);
 }
@@ -363,11 +353,6 @@ main>p:last-of-type a:focus-visible {
 html:active-view-transition .site-nav a,
 html:active-view-transition main>p:last-of-type a {
   transform: none;
-}
-
-html:active-view-transition .about-hero-media,
-html:active-view-transition .about-photo {
-  animation: none;
 }
 
 html:active-view-transition .site-nav a::before,
@@ -387,7 +372,8 @@ p {
   margin: clamp(1.8rem, 4vw, 2.6rem) 0 1.35rem;
 }
 
-.about-site h2 {
+.about-site h2,
+.stack h2 {
   margin: 0 0 1.05rem;
   font-size: clamp(1.65rem, 3vw, 2.15rem);
   line-height: 1.1;
@@ -410,16 +396,22 @@ p {
   color: var(--fg);
 }
 
-.chips {
+.chips,
+.stack-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   list-style: none;
-  margin: 0.9rem 0 0;
+  margin: 0;
   padding: 0;
 }
 
-.chip {
+.chips {
+  margin-top: 0.9rem;
+}
+
+.chip,
+.stack-list li {
   display: inline-block;
   border: 1px solid var(--line);
   border-radius: 0.72rem;
@@ -430,17 +422,17 @@ p {
   line-height: 1.1;
 }
 
-.about-profile {
+.about-profile,
+.stack,
+.setup-card,
+.accordion-group {
   margin: 0 0 1.5rem;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
 }
 
-.about-profile .panel {
+.panel.about-profile {
   padding: 1.35rem 1.4rem;
 }
 
-/* Uppercase labels: the Bio/Stack headings and each bio row's term. */
 .profile-kicker {
   color: var(--muted);
   font-size: 0.74rem;
@@ -467,7 +459,6 @@ p {
 
 .profile-said {
   margin: 0 0 1.2rem;
-  color: var(--muted);
   font-size: 0.96rem;
 }
 
@@ -477,18 +468,22 @@ p {
   color: var(--fg);
 }
 
-.profile-bio {
+.profile-bio,
+.stack-groups {
   display: grid;
   gap: 0.95rem;
-  margin: 0 0 1.4rem;
-  padding: 0;
+  margin: 0;
+}
+
+.profile-bio>div,
+.stack-group {
+  display: grid;
+  gap: 0.4rem 1rem;
+  align-items: baseline;
 }
 
 .profile-bio>div {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 0.4rem 1rem;
-  align-items: baseline;
+  grid-template-columns: min(30%, 7rem) 1fr;
   padding-bottom: 0.95rem;
   border-bottom: 1px solid rgba(70, 82, 71, 0.5);
 }
@@ -498,61 +493,79 @@ p {
   padding-bottom: 0;
 }
 
-.profile-bio dt {
-  margin: 0;
-}
-
 .profile-bio dd {
   margin: 0;
-  color: var(--fg);
-  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .profile-note {
   color: var(--muted);
 }
 
-.profile-stack-label {
-  margin: 0 0 0.6rem;
+.stack-filters {
+  display: none;
 }
 
-.profile-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  list-style: none;
+/* Native radios provide keyboard navigation without a script. */
+@supports selector(:has(*)) {
+  .stack-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .stack-filters label {
+    padding: 0.55rem 0.65rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .stack-filters input {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .stack-filters label:is(:hover, :has(:checked)) {
+    color: var(--fg);
+  }
+
+  .stack-filters label:has(:checked) {
+    background: rgba(159, 179, 120, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.32);
+  }
+
+  .stack-filters label:has(:focus-visible) {
+    outline: 2px solid var(--ring-outer);
+    outline-offset: 2px;
+  }
+
+  /* Keep an item if it matches, and a group if it contains a match. */
+  .stack:has([value="frontend"]:checked) :is(li, .stack-group):not([data-stack~="frontend"], :has([data-stack~="frontend"])),
+  .stack:has([value="backend"]:checked) :is(li, .stack-group):not([data-stack~="backend"], :has([data-stack~="backend"])),
+  .stack:has([value="fullstack"]:checked) :is(li, .stack-group):not([data-stack~="fullstack"], :has([data-stack~="fullstack"])),
+  .stack:has([value="tooling"]:checked) :is(li, .stack-group):not([data-stack~="tooling"], :has([data-stack~="tooling"])) {
+    display: none;
+  }
+}
+
+@media (min-width: 36rem) {
+  .stack-group {
+    grid-template-columns: 7rem 1fr;
+  }
+}
+
+.stack-group h3 {
   margin: 0;
-  padding: 0;
 }
 
-.profile-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.26rem 0.62rem;
-  border-radius: 999px;
-  border: 1px solid rgba(159, 179, 120, 0.28);
-  background: rgba(159, 179, 120, 0.14);
+.stack-list li {
+  padding: 0.32rem 0.64rem;
+  background: rgba(159, 179, 120, 0.08);
   color: var(--fg);
-  font-size: 0.9rem;
-  line-height: 1.1;
-  transition:
-    transform 200ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    border-color 160ms ease-out;
-}
-
-.profile-tag:hover {
-  transform: translateY(-1px);
-  border-color: var(--ring-outer);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-tag {
-    transition: border-color 160ms ease-out;
-  }
-
-  .profile-tag:hover {
-    transform: none;
-  }
 }
 
 .panel {
@@ -573,7 +586,6 @@ p {
 .accordion-group {
   display: grid;
   gap: 0.9rem;
-  margin: 0 0 1.5rem;
   content-visibility: auto;
   contain-intrinsic-size: auto 520px;
 }
@@ -604,78 +616,15 @@ p {
   gap: 1rem;
   position: relative;
   isolation: isolate;
-  transition: background-color 160ms ease-out;
-}
-
-.accordion summary:hover,
-.accordion summary:focus-visible {
-  outline: none;
-  background: rgba(159, 179, 120, 0.035);
-}
-
-.accordion summary,
-.accordion-button {
-  transition:
-    color 160ms ease-out,
-    transform 380ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    background-color 160ms ease-out,
-    border-color 160ms ease-out;
-}
-
-.accordion summary {
   --shape-radius: 0.95rem;
   --shape-pad-inline: -0.05rem;
   --shape-pad-block: -0.05rem;
+  transition: transform 380ms var(--spring), background-color 160ms ease-out;
 }
 
-.accordion-button {
-  --shape-radius: 999px 999px 0.34rem 0.34rem / 100% 100% 24% 24%;
-  --shape-pad-inline: 0.62rem;
-  --shape-pad-block: 0.36rem;
-  position: relative;
-  isolation: isolate;
-}
-
-.accordion summary::before,
-.accordion-button::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(100% + var(--shape-pad-inline, 0.62rem));
-  height: calc(100% + var(--shape-pad-block, 0.28rem));
-  border-radius: var(--shape-radius, 999px);
-  background: rgba(159, 179, 120, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.32);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, -50%) scale(0.88);
-  transform-origin: center;
-  transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.accordion summary:hover::before,
-.accordion summary:focus-visible::before,
-.accordion-button:hover::before,
-.accordion-button:focus-visible::before {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms linear(0, 0.063 3.5%, 0.396 9.3%, 0.756 15.3%, 0.94 19%, 1.026 22.2%, 1.073 25%, 1.089 27.7%, 1.069 32%, 1.035 37%, 1.011 43%, 1.001 53%, 1),
-    opacity 170ms ease-out,
-    visibility 0s;
-}
-
-.accordion summary:hover,
-.accordion summary:focus-visible,
-.accordion-button:hover,
-.accordion-button:focus-visible {
+.accordion summary:is(:hover, :focus-visible) {
+  outline: none;
+  background: rgba(159, 179, 120, 0.035);
   transform: translateY(-1px);
 }
 
@@ -762,7 +711,8 @@ p {
 }
 
 @media (min-width: 42rem) {
-  .use-layout {
+  .use-layout,
+  .use-stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -781,8 +731,6 @@ p {
 }
 
 .use-card-head {
-  display: grid;
-  gap: 0.22rem;
   margin-bottom: 0.75rem;
 }
 
@@ -822,7 +770,6 @@ p {
 }
 
 .use-item-title {
-  color: var(--fg);
   line-height: 1.25;
 }
 
@@ -835,12 +782,6 @@ p {
 .use-stack {
   display: grid;
   gap: 0.5rem;
-}
-
-@media (min-width: 42rem) {
-  .use-stack {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .use-stack-group {
@@ -971,14 +912,12 @@ p {
   color: var(--link);
 }
 
-.accordion-button:hover,
-.accordion-button:focus-visible {
+.accordion-button:is(:hover, :focus-visible) {
   transform: translateY(0.16rem);
   outline: none;
 }
 
-.accordion-button:hover::after,
-.accordion-button:focus-visible::after {
+.accordion-button:is(:hover, :focus-visible)::after {
   transform: translateY(0.28rem);
   box-shadow:
     0 0 0 1px rgba(141, 170, 127, 0.06),
@@ -986,8 +925,7 @@ p {
     0 0.52rem 0.8rem rgba(0, 0, 0, 0.14);
 }
 
-.accordion-button:hover .accordion-button-cap,
-.accordion-button:focus-visible .accordion-button-cap {
+.accordion-button:is(:hover, :focus-visible) .accordion-button-cap {
   transform: translateY(0.12rem);
   border-color: rgba(159, 179, 120, 0.24);
 }
@@ -1081,8 +1019,7 @@ p {
     --deco-drift: 12px -14px;
   }
 
-  .accordion-button:hover .deco,
-  .accordion-button:focus-visible .deco {
+  .accordion-button:is(:hover, :focus-visible) .deco {
     offset-distance: var(--deco-to);
     translate: var(--deco-drift, 0 -18px);
     transition:
@@ -1112,7 +1049,6 @@ p {
 }
 
 .setup-card {
-  margin: 0 0 1.5rem;
   content-visibility: auto;
   contain-intrinsic-size: auto 360px;
 }

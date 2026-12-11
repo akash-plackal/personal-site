@@ -79,47 +79,85 @@
       </p>
     </section>
 
-    <section class="about-profile" aria-label="Bio and technologies">
-      <section class="panel" aria-labelledby="bio-title">
-        <h2 id="bio-title" class="profile-kicker">Bio</h2>
-        <p class="profile-name">Akash Plackal</p>
-        <p class="profile-said">Pronounced <code>ah-kash pluh-kal</code></p>
-        <dl class="profile-bio">
-          <div>
-            <dt class="profile-kicker">Location</dt>
-            <dd>Mysore / Bangalore, India</dd>
-          </div>
-          <div>
-            <dt class="profile-kicker">Timezone</dt>
-            <dd>UTC+05:30 <span class="profile-note">· IST</span></dd>
-          </div>
-          <div>
-            <dt class="profile-kicker">CV</dt>
-            <dd><a href="/assets/akash-plackal-cv.pdf">Download CV</a></dd>
-          </div>
-          <div>
-            <dt class="profile-kicker">Dotfiles</dt>
-            <dd><a href="https://github.com/akash-plackal/dotfiles">github.com/akash-plackal/dotfiles</a></dd>
-          </div>
-        </dl>
-        <h3 class="profile-kicker profile-stack-label">Stack</h3>
-        <ul class="profile-tags">
-          <li class="profile-tag">JavaScript</li>
-          <li class="profile-tag">TypeScript</li>
-          <li class="profile-tag">Lua</li>
-          <li class="profile-tag">Neovim</li>
-          <li class="profile-tag">Node.js</li>
-          <li class="profile-tag">Next.js</li>
-          <li class="profile-tag">React</li>
-          <li class="profile-tag">TanStack</li>
-          <li class="profile-tag">Linux</li>
-          <li class="profile-tag">Core Web Vitals</li>
-          <li class="profile-tag">Claude Code</li>
-          <li class="profile-tag">Codex</li>
-          <li class="profile-tag">Bash</li>
-          <li class="profile-tag">Git</li>
-        </ul>
-      </section>
+    <section class="panel about-profile" aria-labelledby="bio-title">
+      <h2 id="bio-title" class="profile-kicker">Bio</h2>
+      <p class="profile-name">Akash Plackal</p>
+      <p class="profile-said">Pronounced <code>ah-kash pluh-kal</code></p>
+      <dl class="profile-bio">
+        <div>
+          <dt class="profile-kicker">Location</dt>
+          <dd>Mysore / Bangalore, India</dd>
+        </div>
+        <div>
+          <dt class="profile-kicker">Timezone</dt>
+          <dd>UTC+05:30 <span class="profile-note">· IST</span></dd>
+        </div>
+        <div>
+          <dt class="profile-kicker">CV</dt>
+          <dd><a href="/assets/akash-plackal-cv.pdf">Download CV</a></dd>
+        </div>
+        <div>
+          <dt class="profile-kicker">Dotfiles</dt>
+          <dd><a href="https://github.com/akash-plackal/dotfiles">github.com/akash-plackal/dotfiles</a></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">Tech stack</h2>
+      <div class="stack-filters" role="group" aria-label="Filter the tech stack">
+        <label><input type="radio" name="stack-filter" value="all" checked />All</label>
+        <label><input type="radio" name="stack-filter" value="frontend" />Frontend</label>
+        <label><input type="radio" name="stack-filter" value="backend" />Backend</label>
+        <label><input type="radio" name="stack-filter" value="fullstack" />Full stack</label>
+        <label><input type="radio" name="stack-filter" value="tooling" />Tooling</label>
+      </div>
+      <div class="panel stack-groups">
+        <div class="stack-group">
+          <h3 class="profile-kicker">Languages</h3>
+          <ul class="stack-list" role="list">
+            <li data-stack="frontend backend fullstack">JavaScript</li>
+            <li data-stack="frontend backend fullstack">TypeScript</li>
+            <li data-stack="backend">Go</li>
+            <li data-stack="backend">Python</li>
+            <li data-stack="backend">SQL</li>
+            <li data-stack="tooling">Lua</li>
+            <li data-stack="tooling">Bash</li>
+          </ul>
+        </div>
+        <div class="stack-group">
+          <h3 class="profile-kicker">Web &amp; APIs</h3>
+          <ul class="stack-list" role="list">
+            <li data-stack="frontend">HTML &amp; CSS</li>
+            <li data-stack="frontend">React</li>
+            <li data-stack="frontend fullstack">Next.js</li>
+            <li data-stack="frontend">TanStack</li>
+            <li data-stack="frontend">Core Web Vitals</li>
+            <li data-stack="backend fullstack">Node.js</li>
+            <li data-stack="backend">FastAPI</li>
+            <li data-stack="backend">REST APIs</li>
+          </ul>
+        </div>
+        <div class="stack-group">
+          <h3 class="profile-kicker">Databases</h3>
+          <ul class="stack-list" role="list">
+            <li data-stack="backend">PostgreSQL</li>
+            <li data-stack="backend">SQLite</li>
+            <li data-stack="backend">Redis</li>
+          </ul>
+        </div>
+        <div class="stack-group">
+          <h3 class="profile-kicker">Dev tools</h3>
+          <ul class="stack-list" role="list">
+            <li data-stack="tooling backend">Docker</li>
+            <li data-stack="tooling">Linux</li>
+            <li data-stack="tooling">Git</li>
+            <li data-stack="tooling">Neovim</li>
+            <li data-stack="tooling">Claude Code</li>
+            <li data-stack="tooling">Codex</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section class="panel setup-card" aria-labelledby="setup-title">
