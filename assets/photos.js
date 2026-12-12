@@ -17,6 +17,99 @@
   var warmed = new Map();
   var loadedUrls = new Set();
 
+  // Keep scrolling native on touch screens and desktops alike.
+  var motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  var tiles = [];
+  var frame = 0;
+  var lastY, lastTime, gridBottom;
+  var speed = 0;
+  var bend = 0;
+
+  function measure() {
+    var bounds = grid.getBoundingClientRect();
+    var top = bounds.top + scrollY;
+    gridBottom = top + bounds.height;
+    tiles = photos.map(function(photo) {
+      var el = photo.parentElement;
+      return {
+        el: el,
+        top: top + el.offsetTop,
+        height: el.offsetHeight,
+        axis: bounds.width / 2 - el.offsetLeft
+      };
+    });
+    tiles.forEach(function(tile) {
+      tile.el.style.transformOrigin = tile.axis + 'px 0';
+    });
+  }
+
+  function draw(now) {
+    var y = scrollY;
+    var dt = lastTime ? Math.min(64, now - lastTime) : 16;
+    // Smooth discrete wheel steps, then let the bend relax after scrolling.
+    speed = Math.min(1, speed * Math.exp(-dt / 210) + Math.abs(y - lastY) / 340);
+    bend += (speed - bend) * (1 - Math.exp(-dt / 65));
+    lastTime = now;
+    lastY = y;
+
+    var half = innerHeight / 2;
+    var remaining = (gridBottom - y - innerHeight) / half;
+    // Once the last row is flat, clear transforms without scheduling a decay.
+    if (remaining <= 0) speed = bend = 0;
+    frame = speed + bend > 0.005 ? requestAnimationFrame(draw) : 0;
+    var strength = frame ? bend * Math.min(1, remaining) : 0;
+
+    function scaleAt(distance) {
+      var depth = Math.min(1, Math.max(0, distance / half));
+      return 1 + strength * (0.28 * depth * depth - 0.065);
+    }
+
+    tiles.forEach(function(tile) {
+      var top = tile.top - y - half;
+      var bottom = top + tile.height;
+      var style = tile.el.style;
+      if (!strength || bottom < -half * 1.1 || top > half) {
+        if (style.transform) style.transform = '';
+        return;
+      }
+      // Project both edges from the same viewport center. Matching edge
+      // scales keep staggered masonry tiles aligned even at different heights.
+      var topScale = scaleAt(top);
+      var bottomScale = scaleAt(bottom);
+      var ratio = topScale / bottomScale;
+      var stretch = (bottom * bottomScale - top * topScale) / tile.height;
+      var perspective = (ratio - 1) / tile.height;
+      style.transform = 'translateY(' + top * (topScale - 1) + 'px) matrix3d(' +
+        topScale + ',0,0,0, 0,' + stretch * ratio + ',0,' + perspective + ', 0,0,1,0, 0,0,0,1)';
+    });
+  }
+
+  function onScroll() {
+    if (frame) return;
+    lastTime = 0;
+    frame = requestAnimationFrame(draw);
+  }
+
+  function updateMotion() {
+    if (motion.matches) {
+      lastY = scrollY;
+      observer.observe(grid);
+      window.addEventListener('scroll', onScroll, { passive: true });
+    } else {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      frame = speed = bend = 0;
+      tiles.forEach(function(tile) {
+        tile.el.style.transform = tile.el.style.transformOrigin = '';
+      });
+    }
+  }
+
+  var observer = new ResizeObserver(measure);
+  motion.addEventListener('change', updateMotion);
+  updateMotion();
+
   function clearLoading() {
     clearTimeout(loadingTimer);
     loadingTimer = 0;

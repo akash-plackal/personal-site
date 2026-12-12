@@ -66,9 +66,13 @@ a {
 
 /* ── Masonry gallery ───────────────────────────────────────────── */
 .photo-grid {
+  position: relative;
   list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
+  /* Contain the perspective without clipping focus rings or shadows. */
+  --bleed: clamp(1.25rem, 50vw - 23.75rem, 6rem);
+  margin: 0.5rem calc(-1 * var(--bleed)) -1rem;
+  padding: 1rem var(--bleed);
+  overflow: clip;
   column-count: 1;
   column-gap: 0.85rem;
 }
@@ -113,6 +117,25 @@ a {
   width: 100%;
   height: auto;
   transition: transform var(--duration-accent) var(--ease-enter);
+}
+
+/* Recede under the header. Keep hover transforms and the gallery's
+   velocity-driven perspective independent of this scroll timeline. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    .photo:not(:focus-visible) {
+      animation: photo-exit linear both;
+      animation-timeline: view(block 3rem 0);
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+
+    @keyframes photo-exit {
+      to {
+        opacity: 0;
+        scale: 0.9;
+      }
+    }
+  }
 }
 
 /* Glass sheen that fades in over the photo on hover. */
