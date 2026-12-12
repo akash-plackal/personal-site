@@ -1,4 +1,5 @@
 @import "../shared/tokens.css";
+@import "../shared/entrances.css";
 @import "../shared/contact.css";
 @import "../shared/glass-header.css";
 @import "../shared/archive.css";
@@ -8,75 +9,11 @@ html {
   background: var(--bg);
 }
 
-@keyframes title-enter {
-  0% {
-    transform: translateY(16px);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@keyframes meta-enter-l {
-  0% {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes lead-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes chip-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 * {
   box-sizing: border-box;
 }
 
-.site-nav a:is(:hover, :focus-visible):not([aria-current="page"]) {
+.site-nav :is(a, button):is(:hover, :focus-visible):not([aria-current="page"]) {
   color: var(--link);
 }
 
@@ -97,9 +34,19 @@ html {
   border: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .site-search {
+    animation: lead-enter var(--motion-enter) calc(4 * var(--stagger));
+  }
+
+  /* Four chips per beat; cap the delay just like the writing list. */
+  .chip {
+    animation: body-enter var(--motion-enter);
+    animation-delay: calc((5 + min(var(--chip-delay, 0), 20) / 4) * var(--stagger));
+  }
+}
+
 .site-search {
-  animation: lead-enter 440ms var(--ease-enter) both;
-  animation-delay: 280ms;
   display: flex;
   gap: 0.5rem;
   max-width: 34rem;
@@ -109,6 +56,7 @@ html {
 .site-search input,
 .site-search button {
   min-height: 2.55rem;
+  transition: border-color var(--duration-feedback) ease-out;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   font: inherit;
@@ -165,60 +113,7 @@ a {
 }
 
 .chip {
-  position: relative;
-  isolation: isolate;
   text-decoration: none;
-  --shape-radius: var(--radius-pill);
-  --shape-pad-inline: 0.78rem;
-  --shape-pad-block: 0.3rem;
-  transition:
-    color 160ms ease-out,
-    border-color 160ms ease-out,
-    transform 380ms var(--ease-spring);
-  animation: chip-enter 320ms var(--ease-enter) both;
-  animation-delay: calc(var(--chip-delay, 0) * 18ms + 280ms);
-}
-
-.chip::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(100% + var(--shape-pad-inline));
-  height: calc(100% + var(--shape-pad-block));
-  border-radius: var(--shape-radius);
-  background: var(--hover-fill);
-  box-shadow: inset 0 0 0 1px var(--hover-edge);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, -50%) scale(0.88);
-  transform-origin: center;
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.chip:hover,
-.chip:focus-visible {
-  color: var(--fg);
-  border-color: var(--ring-outer);
-  text-decoration-color: transparent;
-  transform: translateY(-1px);
-  outline: 0;
-}
-
-.chip:hover::before,
-.chip:focus-visible::before {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s;
 }
 
 /* Count is displayed as subtle inline text after the label so the chip's
@@ -229,22 +124,12 @@ a {
   font-size: var(--text-compact);
   font-variant-numeric: tabular-nums;
   opacity: 0.6;
-  transition: opacity 160ms ease-out;
+  transition: opacity var(--duration-feedback) ease-out;
 }
 
 .chip:hover .chip-count,
 .chip:focus-visible .chip-count {
   opacity: 0.9;
-}
-
-html:active-view-transition .chip {
-  transform: none;
-}
-
-html:active-view-transition .chip::before {
-  opacity: 0;
-  visibility: hidden;
-  transition: none;
 }
 
 ::selection {

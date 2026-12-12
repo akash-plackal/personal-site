@@ -1,3 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+  .eyebrow {
+    animation: meta-enter var(--motion-accent);
+  }
+
+  h1 {
+    animation: title-enter var(--motion-enter);
+  }
+
+  .intro {
+    animation: lead-enter var(--motion-enter) calc(2 * var(--stagger));
+  }
+}
+
 body {
   margin: 0;
   padding: 1.25rem;
@@ -19,7 +33,6 @@ body {
 }
 
 .eyebrow {
-  animation: meta-enter-l 500ms var(--ease-spring-strong) both;
   margin: 0 0 0.45rem;
   color: var(--link);
   text-transform: uppercase;
@@ -34,7 +47,6 @@ p {
 }
 
 h1 {
-  animation: title-enter 420ms var(--ease-enter) both;
   max-width: var(--archive-title-width, 15ch);
   margin-bottom: 0.9rem;
   font-size: var(--text-archive-title);
@@ -43,8 +55,6 @@ h1 {
 }
 
 .intro {
-  animation: lead-enter 460ms var(--ease-enter) both;
-  animation-delay: 220ms;
   max-width: 40rem;
   margin-bottom: var(--archive-intro-gap, 0);
   color: var(--muted);

@@ -2,100 +2,11 @@
 @import "../shared/contact.css";
 @import "../shared/glass-header.css";
 @import "../shared/chips.css";
+@import "../shared/entrances.css";
+@import "../shared/portrait-motion.css";
 
 html {
   background: var(--bg);
-}
-
-@keyframes title-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes lead-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes chips-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.97);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes vt-page-in {
-  0% {
-    opacity: 0.985;
-    transform: translateY(4px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  opacity: 0;
-}
-
-::view-transition-new(root) {
-  animation: vt-page-in 240ms ease-out both;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(hero-avatar) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-spring);
-}
-
-::view-transition-old(hero-avatar),
-::view-transition-new(hero-avatar) {
-  animation-duration: 420ms;
-  animation-timing-function: inherit;
-  mix-blend-mode: normal;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  overflow: clip;
-}
-
-::view-transition-old(hero-avatar) {
-  object-position: 50% 40%;
-}
-
-::view-transition-new(hero-avatar) {
-  object-position: 50% 28%;
 }
 
 /* Entrance animations run as view-transition pseudo-elements, not on the
@@ -140,37 +51,31 @@ h1,
 }
 
 ::view-transition-new(about-title) {
-  animation: title-enter 600ms var(--ease-enter) 80ms both;
+  animation: title-enter var(--motion-enter);
 }
 
 ::view-transition-new(about-intro) {
-  animation: lead-enter 550ms var(--ease-enter) 180ms both;
+  animation: lead-enter var(--motion-enter) calc(2 * var(--stagger));
 }
 
 ::view-transition-new(about-chips) {
-  animation: chips-enter 500ms var(--ease-spring-strong) 420ms both;
+  animation: lead-enter var(--motion-accent) calc(4 * var(--stagger));
 }
 
 ::view-transition-new(about-site-title) {
-  animation: title-enter 600ms var(--ease-enter) 300ms both;
+  animation: section-enter var(--motion-accent) calc(5 * var(--stagger));
 }
 
 ::view-transition-new(about-note-1) {
-  animation: lead-enter 550ms var(--ease-enter) 380ms both;
+  animation: body-enter var(--motion-enter) calc(6 * var(--stagger));
 }
 
 ::view-transition-new(about-note-2) {
-  animation: lead-enter 550ms var(--ease-enter) 450ms both;
+  animation: body-enter var(--motion-enter) calc(7 * var(--stagger));
 }
 
 ::view-transition-new(about-note-3) {
-  animation: lead-enter 550ms var(--ease-enter) 520ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(.about-enter) {
-    animation: none;
-  }
+  animation: body-enter var(--motion-enter) calc(8 * var(--stagger));
 }
 
 * {
@@ -249,10 +154,7 @@ main>p:last-of-type a {
   position: relative;
   display: inline-block;
   isolation: isolate;
-  transition:
-    color 160ms ease-out,
-    transform 380ms var(--ease-spring),
-    text-decoration-color 120ms ease-out;
+  transition: var(--motion-link);
 }
 
 /* Shared hover halo; the CTA overrides its shape and blur below. */
@@ -269,10 +171,7 @@ main>p:last-of-type a {
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
+  transition: var(--motion-halo);
   pointer-events: none;
   z-index: -1;
 }
@@ -523,7 +422,10 @@ h2.profile-kicker {
   border-radius: var(--radius-panel);
   background: rgba(29, 37, 32, 0.34);
   overflow: clip;
-  transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  transition:
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out,
+    box-shadow var(--duration-feedback) ease-out;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
@@ -547,7 +449,9 @@ h2.profile-kicker {
   --shape-radius: var(--radius-panel);
   --shape-pad-inline: -0.05rem;
   --shape-pad-block: -0.05rem;
-  transition: transform 380ms var(--ease-spring), background-color 160ms ease-out;
+  transition:
+    transform var(--duration-move) var(--ease-spring),
+    background-color var(--duration-feedback) ease-out;
 }
 
 .accordion summary:is(:hover, :focus-visible) {
@@ -731,8 +635,8 @@ h2.profile-kicker {
   isolation: isolate;
   transform: translateY(0);
   transition:
-    transform 150ms cubic-bezier(0, 0, 0.58, 1),
-    filter 150ms cubic-bezier(0, 0, 0.58, 1);
+    transform var(--duration-feedback) ease-out,
+    filter var(--duration-feedback) ease-out;
 }
 
 /* Soft bloom behind the key. Reuses the shared halo pseudo, but blurred and
@@ -762,10 +666,10 @@ h2.profile-kicker {
   transform: translateY(0.38rem);
   z-index: -2;
   transition:
-    transform 150ms cubic-bezier(0, 0, 0.58, 1),
-    box-shadow 150ms cubic-bezier(0, 0, 0.58, 1),
-    background-color 160ms ease-out,
-    border-color 160ms ease-out;
+    transform var(--duration-feedback) ease-out,
+    box-shadow var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out;
 }
 
 .accordion-button-cap {
@@ -784,10 +688,10 @@ h2.profile-kicker {
     0 0 0 1px rgba(16, 20, 17, 0.28);
   transform: translateY(0);
   transition:
-    transform 150ms cubic-bezier(0, 0, 0.58, 1),
-    background-color 150ms cubic-bezier(0, 0, 0.58, 1),
-    box-shadow 150ms cubic-bezier(0, 0, 0.58, 1),
-    border-color 150ms cubic-bezier(0, 0, 0.58, 1);
+    transform var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out,
+    box-shadow var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out;
 }
 
 .accordion-button-face {

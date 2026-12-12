@@ -1,4 +1,5 @@
 @import "../shared/tokens.css";
+@import "../shared/entrances.css";
 @import "../shared/contact.css";
 @import "../shared/glass-header.css";
 @import "../shared/archive.css";
@@ -7,93 +8,15 @@ html {
   background: var(--bg);
 }
 
-@keyframes title-enter {
-  0% {
-    transform: translateY(16px);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@keyframes meta-enter-l {
-  0% {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes lead-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes section-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(-14px) translateY(10px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0) translateY(0);
-  }
-}
-
-@keyframes body-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 * {
   box-sizing: border-box;
 }
 
-.site-nav a:is(:hover, :focus-visible) {
+.site-nav :is(a, button):is(:hover, :focus-visible) {
   color: var(--link);
 }
 
 h2 {
-  animation: section-enter 420ms var(--ease-spring-strong) both;
-  animation-delay: 300ms;
   margin-bottom: 1rem;
   font-size: var(--text-section);
   line-height: 1.2;
@@ -108,32 +31,24 @@ h2 {
 }
 
 .writing-item {
-  animation: body-enter 360ms var(--ease-enter) both;
   border-bottom: 1px solid rgba(70, 82, 71, 0.72);
 }
 
-.writing-item:nth-child(1) {
-  animation-delay: 340ms;
-}
+@media (prefers-reduced-motion: no-preference) {
+  main h2 {
+    animation: section-enter var(--motion-accent) calc(4 * var(--stagger));
+  }
 
-.writing-item:nth-child(2) {
-  animation-delay: 370ms;
-}
+  /* Later posts start together, never before the first row. */
+  .writing-item {
+    animation: body-enter var(--motion-enter) calc(10 * var(--stagger));
+  }
 
-.writing-item:nth-child(3) {
-  animation-delay: 400ms;
-}
-
-.writing-item:nth-child(4) {
-  animation-delay: 430ms;
-}
-
-.writing-item:nth-child(5) {
-  animation-delay: 460ms;
-}
-
-.writing-item:nth-child(6) {
-  animation-delay: 490ms;
+  .writing-item:nth-child(1) { animation-delay: calc(5 * var(--stagger)); }
+  .writing-item:nth-child(2) { animation-delay: calc(6 * var(--stagger)); }
+  .writing-item:nth-child(3) { animation-delay: calc(7 * var(--stagger)); }
+  .writing-item:nth-child(4) { animation-delay: calc(8 * var(--stagger)); }
+  .writing-item:nth-child(5) { animation-delay: calc(9 * var(--stagger)); }
 }
 
 .writing-card {
@@ -146,8 +61,8 @@ h2 {
   color: var(--fg);
   text-decoration: none;
   transition:
-    color 160ms ease-out,
-    transform 380ms var(--ease-spring);
+    color var(--duration-feedback) ease-out,
+    transform var(--duration-move) var(--ease-spring);
 }
 
 .writing-card:hover,
@@ -161,7 +76,7 @@ h2 {
   color: var(--muted);
   font-size: var(--text-base);
   line-height: 1.2;
-  transition: color 160ms ease-out;
+  transition: color var(--duration-feedback) ease-out;
 }
 
 .writing-copy {
@@ -182,7 +97,7 @@ h2 {
   font-size: var(--text-heading);
   font-weight: 700;
   line-height: 1.12;
-  transition: color 160ms ease-out;
+  transition: color var(--duration-feedback) ease-out;
 }
 
 .writing-item:nth-child(even) .writing-title {
@@ -204,10 +119,7 @@ h2 {
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
   transform-origin: center;
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
+  transition: var(--motion-halo);
   pointer-events: none;
   z-index: -1;
 }
@@ -227,9 +139,9 @@ h2 {
   opacity: 0.55;
   transform: translateX(-0.18rem);
   transition:
-    color 160ms ease-out,
-    opacity 160ms ease-out,
-    transform 180ms ease-out;
+    color var(--duration-feedback) ease-out,
+    opacity var(--duration-feedback) ease-out,
+    transform var(--duration-feedback) ease-out;
 }
 
 .writing-card:hover .writing-title,
@@ -244,10 +156,7 @@ h2 {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s;
+  transition-delay: 0s;
 }
 
 .writing-card:hover .writing-date,

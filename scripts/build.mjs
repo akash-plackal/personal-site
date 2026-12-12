@@ -449,9 +449,7 @@ function renderTopicsChips(topics) {
       const query = topic.name.toLowerCase().replaceAll('-', ' ');
       const encoded = encodeURIComponent(`${query} site:${host}`).replaceAll('%20', '+');
       const countLabel = `${topic.count} ${topic.count === 1 ? 'article' : 'articles'}`;
-      // --chip-delay drives the staggered chip-enter animation in topics/index.css
-      // (animation-delay: calc(var(--chip-delay) * 18ms + 280ms)), so each pill
-      // cascades in instead of all 32 fading together.
+      // Pass only the index; Topics CSS sets the stagger and caps late starts.
       return `        <li><a class="chip" style="--chip-delay:${index}" href="https://www.google.com/search?q=${encoded}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} <span class="chip-count" aria-label="${escapeHtml(countLabel)}">${topic.count}</span></a></li>`;
     })
     .join('\n');

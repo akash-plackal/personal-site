@@ -2,16 +2,10 @@
   appearance: none;
   background: none;
   border: 0;
-  color: var(--muted);
   cursor: pointer;
   font: inherit;
   margin: 0;
   padding: 0;
-}
-
-.contact-nav-button:is(:hover, :focus-visible) {
-  color: var(--fg);
-  outline: none;
 }
 
 .contact-dialog {
@@ -83,7 +77,10 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-control);
-  transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
+  transition:
+    color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out;
 }
 
 .contact-close:is(:hover, :focus-visible) {
@@ -113,8 +110,8 @@
   background: rgba(20, 26, 21, 0.55);
   min-width: 0;
   transition:
-    border-color 160ms ease-out,
-    background-color 160ms ease-out;
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out;
 }
 
 .contact-direct-label,
@@ -161,7 +158,10 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 700;
-  transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
+  transition:
+    color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out;
 }
 
 .contact-copy:is(:hover, :focus-visible),
@@ -207,9 +207,9 @@
   width: 100%;
   resize: vertical;
   transition:
-    border-color 160ms ease-out,
-    background-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out,
+    box-shadow var(--duration-feedback) ease-out;
 }
 
 .contact-field textarea {
@@ -240,11 +240,11 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   transition:
-    transform 160ms ease-out,
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    transform var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out,
+    color var(--duration-feedback) ease-out,
+    box-shadow var(--duration-feedback) ease-out;
 }
 
 .contact-btn-secondary {

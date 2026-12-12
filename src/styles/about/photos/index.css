@@ -102,14 +102,17 @@ a {
   cursor: zoom-in;
   position: relative;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out;
+  transition:
+    border-color var(--duration-surface) ease-out,
+    box-shadow var(--duration-surface) ease-out,
+    transform var(--duration-surface) ease-out;
 }
 
 .photo img {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform var(--duration-accent) var(--ease-enter);
 }
 
 /* Glass sheen that fades in over the photo on hover. */
@@ -121,7 +124,7 @@ a {
   border-radius: inherit;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 38%);
   opacity: 0;
-  transition: opacity 200ms ease-out;
+  transition: opacity var(--duration-surface) ease-out;
 }
 
 .photo:hover,
@@ -236,7 +239,9 @@ a {
   height: var(--lb-control);
   padding: 0;
   cursor: pointer;
-  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out;
 }
 
 .lb-btn svg {
@@ -303,12 +308,6 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo,
-  .photo img,
-  .lb-btn {
-    transition: none;
-  }
-
   .photo:hover,
   .photo:focus-visible,
   .photo:hover img,

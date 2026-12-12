@@ -1,0 +1,41 @@
+/* Use backwards fill for staggered entrances: after the animation the
+   component owns its transform again, including hover and keyboard focus. */
+:root {
+  --motion-enter: var(--duration-move) var(--ease-enter) backwards;
+  --motion-accent: var(--duration-accent) var(--ease-spring) backwards;
+}
+
+/* Titles stay readable from the first frame. */
+@keyframes title-enter {
+  from {
+    transform: translateY(16px);
+  }
+}
+
+@keyframes lead-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@keyframes body-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes section-enter {
+  from {
+    opacity: 0;
+    transform: translate(-14px, 10px);
+  }
+}
+
+@keyframes meta-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--meta-offset, -24px));
+  }
+}

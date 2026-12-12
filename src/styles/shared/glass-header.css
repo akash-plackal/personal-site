@@ -75,19 +75,16 @@ html {
   justify-content: flex-end;
 }
 
-.site-nav a {
+.site-nav :is(a, button) {
   color: var(--muted);
   text-decoration: none;
   position: relative;
   display: inline-block;
   isolation: isolate;
-  transition:
-    color 160ms ease-out,
-    transform 380ms var(--ease-spring),
-    text-decoration-color 120ms ease-out;
+  transition: var(--motion-link);
 }
 
-.site-nav a::before {
+.site-nav :is(a, button)::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -100,32 +97,29 @@ html {
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
+  transition: var(--motion-halo);
   pointer-events: none;
   z-index: -1;
 }
 
-.site-nav a:is(:hover, :focus-visible, [aria-current="page"])::before {
+.site-nav :is(a, button):is(:hover, :focus-visible, [aria-current="page"])::before {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
   transition-delay: 0s;
 }
 
-.site-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
+.site-nav :is(a, button):is(:hover, :focus-visible, [aria-current="page"]) {
   color: var(--fg);
   text-decoration-color: transparent;
   transform: translateY(-1px);
 }
 
-html:active-view-transition .site-nav a {
+html:active-view-transition .site-nav :is(a, button) {
   transform: none;
 }
 
-html:active-view-transition .site-nav a::before {
+html:active-view-transition .site-nav :is(a, button)::before {
   opacity: 0;
   visibility: hidden;
   transition: none;

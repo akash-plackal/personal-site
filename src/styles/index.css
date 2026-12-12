@@ -2,6 +2,7 @@
 @import "shared/contact.css";
 @import "shared/glass-header.css";
 @import "shared/chips.css";
+@import "shared/portrait-motion.css";
 
 html {
   background: var(--bg);
@@ -11,57 +12,17 @@ html {
   from {
     transform: translateY(6px) scale(0.92);
   }
-
-  to {
-    transform: translateY(0) scale(1);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(hero-avatar) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-spring);
 }
 
 ::view-transition-old(hero-avatar),
 ::view-transition-new(hero-avatar) {
-  animation-duration: 420ms;
-  animation-timing-function: inherit;
-  mix-blend-mode: normal;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  overflow: clip;
   clip-path: url(#avatar-clip);
 }
 
-::view-transition-old(hero-avatar) {
-  object-position: 50% 40%;
-}
-
-::view-transition-new(hero-avatar) {
-  object-position: 50% 28%;
-}
-
-.hero-portrait {
-  animation: hero-in 500ms var(--ease-spring) both;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-portrait {
+    animation: hero-in var(--duration-accent) var(--ease-spring);
+  }
 }
 
 * {
@@ -126,7 +87,7 @@ h1 {
   position: relative;
   isolation: isolate;
   overflow: visible;
-  transition: transform 220ms ease-out;
+  transition: transform var(--duration-surface) ease-out;
 }
 
 .hero-portrait::before {
@@ -143,10 +104,10 @@ h1 {
   transform: scale(0.95) rotate(1.5deg);
   box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.26);
   transition:
-    opacity 220ms ease-out,
-    transform 220ms ease-out,
-    box-shadow 220ms ease-out,
-    visibility 0s 220ms;
+    opacity var(--duration-surface) ease-out,
+    transform var(--duration-surface) ease-out,
+    box-shadow var(--duration-surface) ease-out,
+    visibility 0s var(--duration-surface);
   pointer-events: none;
   z-index: 0;
 }
@@ -161,8 +122,8 @@ h1 {
   clip-path: url(#avatar-clip);
   box-shadow: 0 0 0 1px rgba(159, 179, 120, 0.08);
   transition:
-    box-shadow 220ms ease-out,
-    filter 220ms ease-out;
+    box-shadow var(--duration-surface) ease-out,
+    filter var(--duration-surface) ease-out;
 }
 
 .hero-portrait picture {
@@ -191,8 +152,8 @@ h1 {
   pointer-events: none;
   user-select: none;
   transition:
-    transform 220ms ease-out,
-    opacity 220ms ease-out;
+    transform var(--duration-surface) ease-out,
+    opacity var(--duration-surface) ease-out;
 }
 
 .hero-portrait:hover,
@@ -206,11 +167,7 @@ h1 {
   visibility: visible;
   transform: scale(1) rotate(0.5deg);
   box-shadow: inset 0 0 0 1px rgba(159, 179, 120, 0.38);
-  transition:
-    opacity 220ms ease-out,
-    transform 220ms ease-out,
-    box-shadow 220ms ease-out,
-    visibility 0s;
+  transition-delay: 0s;
 }
 
 .hero-portrait:hover .hero-mask,
@@ -235,28 +192,11 @@ a {
   text-decoration-thickness: 0.07em;
 }
 
-.chip,
 .post-list a {
   position: relative;
   display: inline-block;
   isolation: isolate;
-}
-
-.chip,
-.post-list a {
-  transition:
-    color 160ms ease-out,
-    transform 380ms var(--ease-spring),
-    text-decoration-color 120ms ease-out;
-}
-
-.chip {
-  --shape-radius: var(--radius-pill);
-  --shape-pad-inline: 0.78rem;
-  --shape-pad-block: 0.3rem;
-}
-
-.post-list a {
+  transition: var(--motion-link);
   --shape-radius: var(--shape-arch);
   --shape-pad-inline: 0.62rem;
   --shape-pad-block: 0.36rem;
@@ -267,7 +207,6 @@ a {
   --shape-pad-block: 0.3rem;
 }
 
-.chip::before,
 .post-list a::before {
   content: "";
   position: absolute;
@@ -282,35 +221,19 @@ a {
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
   transform-origin: center;
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
+  transition: var(--motion-halo);
   pointer-events: none;
   z-index: -1;
 }
 
-.chip:hover::before,
-.chip:focus-visible::before,
 .post-list a:hover::before,
 .post-list a:focus-visible::before {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s;
+  transition-delay: 0s;
 }
 
-.chip:hover,
-.chip:focus-visible {
-  color: var(--fg);
-  border-color: var(--ring-outer);
-}
-
-.chip:hover,
-.chip:focus-visible,
 .post-list a:hover,
 .post-list a:focus-visible {
   text-decoration-color: transparent;
@@ -318,13 +241,11 @@ a {
 }
 
 html:active-view-transition .hero-portrait,
-html:active-view-transition .chip,
 html:active-view-transition .post-list a {
   transform: none;
 }
 
 html:active-view-transition .hero-portrait::before,
-html:active-view-transition .chip::before,
 html:active-view-transition .post-list a::before {
   opacity: 0;
   visibility: hidden;

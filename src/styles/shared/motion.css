@@ -1,0 +1,64 @@
+:root {
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-spring: linear(
+    0,
+    0.063 3.5%,
+    0.396 9.3%,
+    0.756 15.3%,
+    0.94 19%,
+    1.026 22.2%,
+    1.073 25%,
+    1.089 27.7%,
+    1.069 32%,
+    1.035 37%,
+    1.011 43%,
+    1.001 53%,
+    1
+  );
+
+  /* The halo remains visible through its fade-out. On entry, reset
+     transition-delay to zero so it appears on the very first frame. */
+  --motion-halo:
+    transform var(--duration-move) var(--ease-spring),
+    opacity var(--duration-feedback) ease-out,
+    visibility 0s var(--duration-feedback);
+  --motion-link:
+    color var(--duration-feedback) ease-out,
+    transform var(--duration-move) var(--ease-spring),
+    text-decoration-color var(--duration-feedback) ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Keep the page and sticky header still. Only named elements move. */
+::view-transition {
+  background-color: var(--bg);
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-old(.about-enter) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Keep scroll-driven feedback (glass and reading progress) functional. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}

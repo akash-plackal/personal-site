@@ -27,6 +27,13 @@
   --text-mark: 1.5rem;
   --text-keycap: clamp(1.02rem, 2.5vw, 1.34rem);
 
+  /* Motion: feedback, surfaces, movement, and expressive entrances. */
+  --duration-feedback: 160ms;
+  --duration-surface: 220ms;
+  --duration-move: 400ms;
+  --duration-accent: 500ms;
+  --stagger: 40ms;
+
   --radius-control: 0.5625rem;
   --radius-chip: 0.72rem;
   --radius-panel: clamp(0.875rem, 0.75rem + 0.5vw, 1rem);

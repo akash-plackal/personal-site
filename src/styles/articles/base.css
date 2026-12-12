@@ -1,122 +1,18 @@
 @import "../shared/tokens.css";
+@import "../shared/entrances.css";
 
 html {
   background: var(--bg);
 }
 
-@keyframes title-enter {
-  from {
-    transform: translateY(14px);
-  }
-
-  to {
-    transform: translateY(0);
-  }
-}
-
 @keyframes hero-enter {
-  0% {
+  from {
     transform: scale(0.96) translateY(12px);
   }
-
-  100% {
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes meta-enter-l {
-  0% {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes meta-enter-r {
-  0% {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes lead-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-
-@keyframes section-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(-14px) translateY(10px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0) translateY(0);
-  }
-}
-
-@keyframes body-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes toc-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 ::view-transition-group(article-hero) {
-  animation-duration: 450ms;
+  animation-duration: var(--duration-move);
   animation-timing-function: var(--ease-spring);
 }
 
@@ -125,80 +21,61 @@ html {
   mix-blend-mode: normal;
 }
 
-.back {
-  animation: meta-enter-l 500ms var(--ease-spring-strong) both;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    animation: meta-enter var(--motion-accent);
+  }
 
-.meta-row time {
-  animation: meta-enter-r 500ms var(--ease-spring-strong) both;
-  animation-delay: 40ms;
-}
+  .meta-row time {
+    --meta-offset: 24px;
+    animation: meta-enter var(--motion-accent) var(--stagger);
+  }
 
-h1 {
-  animation: title-enter 420ms var(--ease-enter) both;
-}
+  h1 {
+    animation: title-enter var(--motion-enter);
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  h1,
   .hero-image {
-    animation: none;
+    animation: hero-enter var(--duration-accent) var(--ease-spring);
+  }
+
+  .lead {
+    animation: lead-enter var(--motion-enter) calc(2 * var(--stagger));
+  }
+
+  .lead+p {
+    animation: body-enter var(--motion-enter) calc(3 * var(--stagger));
+  }
+
+  .lead+p+p {
+    animation: body-enter var(--motion-enter) calc(4 * var(--stagger));
+  }
+
+  .toc {
+    --meta-offset: 24px;
+    animation: meta-enter var(--motion-accent) calc(4 * var(--stagger));
+  }
+
+  main h2:nth-of-type(1) {
+    animation: section-enter var(--motion-accent) calc(5 * var(--stagger));
+  }
+
+  main h2:nth-of-type(1)~p:not(h2:nth-of-type(2) ~ p) {
+    animation: body-enter var(--motion-enter) calc(6 * var(--stagger));
+  }
+
+  main h2:nth-of-type(2) {
+    animation: section-enter var(--motion-accent) calc(7 * var(--stagger));
+  }
+
+  main h2:nth-of-type(2)~p:not(h2:nth-of-type(3) ~ p) {
+    animation: body-enter var(--motion-enter) calc(8 * var(--stagger));
+  }
+
+  main h2:nth-of-type(3) {
+    animation: section-enter var(--motion-accent) calc(9 * var(--stagger));
   }
 }
-
-.hero-image {
-  animation: hero-enter 480ms var(--ease-spring) both;
-}
-
-.lead {
-  animation: lead-enter 550ms var(--ease-enter) both;
-  animation-delay: 320ms;
-}
-
-.lead+p {
-  animation: body-enter 480ms var(--ease-enter) both;
-  animation-delay: 380ms;
-}
-
-.lead+p+p {
-  animation: body-enter 480ms var(--ease-enter) both;
-  animation-delay: 430ms;
-}
-
-main h2:nth-of-type(1) {
-  animation: section-enter 500ms var(--ease-spring-strong) both;
-  animation-delay: 420ms;
-}
-
-main h2:nth-of-type(1)~p:not(h2:nth-of-type(2) ~ p) {
-  animation: body-enter 450ms var(--ease-enter) both;
-  animation-delay: 470ms;
-}
-
-main h2:nth-of-type(2) {
-  animation: section-enter 500ms var(--ease-spring-strong) both;
-  animation-delay: 490ms;
-}
-
-main h2:nth-of-type(2)~p:not(h2:nth-of-type(3) ~ p) {
-  animation: body-enter 450ms var(--ease-enter) both;
-  animation-delay: 530ms;
-}
-
-main h2:nth-of-type(3) {
-  animation: section-enter 500ms var(--ease-spring-strong) both;
-  animation-delay: 550ms;
-}
-
-.toc {
-  animation: toc-enter 550ms var(--ease-spring) both;
-  animation-delay: 400ms;
-}
-
-
-
-
-
-
 
 * {
   box-sizing: border-box;
@@ -257,7 +134,9 @@ main {
   cursor: pointer;
   -webkit-backdrop-filter: blur(6px) saturate(1.15);
   backdrop-filter: blur(6px) saturate(1.15);
-  transition: background-color 160ms ease-out, transform 160ms ease-out;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    transform var(--duration-feedback) ease-out;
 }
 
 .share-button:hover,
@@ -269,10 +148,6 @@ main {
 .share-button:focus-visible {
   outline: 2px solid var(--ring-outer);
   outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .share-button { transition: none; }
 }
 
 .back {
@@ -417,10 +292,7 @@ main>p:last-of-type a {
 .back,
 .toc-link,
 main>p:last-of-type a {
-  transition:
-    color 160ms ease-out,
-    transform 380ms var(--ease-spring),
-    text-decoration-color 120ms ease-out;
+  transition: var(--motion-link);
 }
 
 .back {
@@ -461,10 +333,7 @@ main>p:last-of-type a::before {
   visibility: hidden;
   transform: translate(-50%, -50%) scale(0.88);
   transform-origin: center;
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s 170ms;
+  transition: var(--motion-halo);
   pointer-events: none;
   z-index: -1;
 }
@@ -478,10 +347,7 @@ main>p:last-of-type a:focus-visible::before {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 400ms var(--ease-spring),
-    opacity 170ms ease-out,
-    visibility 0s;
+  transition-delay: 0s;
 }
 
 .back:hover,

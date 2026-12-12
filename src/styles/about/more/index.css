@@ -1,4 +1,5 @@
 @import "../../shared/tokens.css";
+@import "../../shared/entrances.css";
 @import "../../shared/contact.css";
 @import "../../shared/glass-header.css";
 
@@ -6,102 +7,23 @@ html {
   background: var(--bg);
 }
 
-@keyframes title-enter {
-  0% {
-    transform: translateY(16px);
+@media (prefers-reduced-motion: no-preference) {
+  h1 {
+    animation: title-enter var(--motion-enter);
   }
 
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@keyframes lead-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
+  .intro {
+    animation: lead-enter var(--motion-enter) calc(2 * var(--stagger));
   }
 
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes section-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
+  /* The first card contains the gallery preview; show it immediately. */
+  .stack > :nth-child(n+2) {
+    animation: body-enter var(--motion-enter) calc(7 * var(--stagger));
   }
 
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes vt-page-in {
-  0% {
-    opacity: 0.985;
-    transform: translateY(4px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition {
-  background-color: var(--bg);
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-/* Hidden for the same reason as on /about: the 4px offset that starts
- * `vt-page-in` exposes the outgoing page along the top edge, and a scrolled
- * glass header puts a near-white specular line exactly there.
- */
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  opacity: 0;
-}
-
-::view-transition-new(root) {
-  animation: vt-page-in 240ms ease-out both;
-  mix-blend-mode: normal;
-}
-
-h1 {
-  animation: title-enter 420ms var(--ease-enter) both;
-}
-
-.intro {
-  animation: lead-enter 480ms var(--ease-enter) both;
-  animation-delay: 80ms;
-}
-
-.stack> :nth-child(n+2) {
-  animation: section-enter 460ms var(--ease-enter) both;
-}
-
-.stack> :nth-child(2) {
-  animation-delay: 140ms;
-}
-
-.stack> :nth-child(3) {
-  animation-delay: 200ms;
-}
-
-.stack> :nth-child(4) {
-  animation-delay: 260ms;
-}
-
-.stack> :nth-child(5) {
-  animation-delay: 320ms;
+  .stack > :nth-child(2) { animation-delay: calc(4 * var(--stagger)); }
+  .stack > :nth-child(3) { animation-delay: calc(5 * var(--stagger)); }
+  .stack > :nth-child(4) { animation-delay: calc(6 * var(--stagger)); }
 }
 
 * {
@@ -196,7 +118,7 @@ a {
   object-fit: cover;
   border-radius: var(--radius-control);
   background: #0d120e;
-  transition: opacity 200ms ease-out, transform 220ms ease-out;
+  transition: opacity var(--duration-surface) ease-out, transform var(--duration-surface) ease-out;
 }
 
 .photo-strip img:nth-child(n + 4) {
@@ -236,10 +158,6 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-strip img {
-    transition: opacity 200ms ease-out;
-  }
-
   .photo-strip img:hover {
     transform: none;
   }
@@ -290,7 +208,9 @@ a {
   line-height: 1;
   white-space: nowrap;
   flex: 0 0 auto;
-  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out;
 }
 
 .photo-card:hover .photo-cta,
@@ -319,7 +239,10 @@ li+li {
   padding: 0.9rem 1rem;
   text-decoration: none;
   overflow: clip;
-  transition: transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
+  transition:
+    transform var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out,
+    background-color var(--duration-feedback) ease-out;
 }
 
 .channel-thumb {
