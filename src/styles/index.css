@@ -8,20 +8,68 @@ html {
   background: var(--bg);
 }
 
-@keyframes hero-in {
-  from {
-    transform: translateY(6px) scale(0.92);
-  }
-}
-
 ::view-transition-old(hero-avatar),
 ::view-transition-new(hero-avatar) {
   clip-path: url(#avatar-clip);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .iris {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero-portrait {
-    animation: hero-in var(--duration-accent) var(--ease-spring);
+  .iris {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 101;
+    pointer-events: none;
+  }
+
+  .landing h1 span {
+    display: inline-block;
+    animation: name-up var(--duration-move) var(--ease-enter)
+      var(--duration-move) backwards;
+  }
+
+  .landing h1 span + span {
+    animation-delay: calc(var(--duration-move) + 2 * var(--stagger));
+  }
+
+  @keyframes name-up {
+    from {
+      transform: translateY(100%);
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .landing .hero-portrait {
+    --pop-delay: calc(var(--duration-accent) + 2 * var(--stagger));
+    animation:
+      portrait-open var(--duration-move) var(--ease-enter) var(--pop-delay) backwards,
+      portrait-pop var(--duration-accent) var(--ease-spring) var(--pop-delay) backwards;
+  }
+
+  /* Keep the cutout above the portrait inside the opening. */
+  @keyframes portrait-open {
+    from {
+      clip-path: inset(-20% 50% 0 round 15%);
+    }
+    to {
+      clip-path: inset(-20% -5% -5% round 15%);
+    }
+  }
+
+  @keyframes portrait-pop {
+    from {
+      scale: 0.6;
+    }
   }
 }
 
