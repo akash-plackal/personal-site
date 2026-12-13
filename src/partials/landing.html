@@ -1,168 +1,208 @@
-<script>
-  (() => {
-    // Leave internal navigation to the shared portrait view transition.
-    const visit = performance.getEntriesByType("navigation")[0]?.type;
-    if (
-      location.hash ||
-      visit === "back_forward" ||
-      (visit !== "reload" && document.referrer.startsWith(location.origin + "/")) ||
-      !matchMedia("(prefers-reduced-motion: no-preference)").matches
-    ) return;
-
-    const canvas = document.createElement("canvas");
-    const strip = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    const ink = strip.getContext("2d");
-    if (!ctx || !ink) return;
-
-    // The Click: sampled iris, one palette key per character cell.
-    // Punctuation, lowercase and uppercase are the three brightness levels.
-    const frame = [
-      "...0mm0..............rrr2.......0mmmmmmm0.....+.00++....+++iipipii;........vvv;................",
-      "...0000............rmPmm0.....0mmmmMmm..+00mmMMMmMMMMmp0++..+IiPIIiv;......Vvtvv;..............",
-      ".mmm0..............RRMr2.....0mMMMMM..00mmMMMMMMMMMMMMMMMI++;.;IIPII;;.....;;VvV;..............",
-      ".mmm0..............RRR2+....0MMMMM000mmMMMMMMMMMMMMMPPPPPPPpi+.;;IIPVV;......vVVb;.............",
-      ".mmm0............rRPRr2...20mMMMmm.mmMMMMMMMPPPTTTTTPPPPPPPPIiv;;viIVVv;.....vvBVV;............",
-      ".mmm+............rrr2.....2mmMMM.00MMMMMPPPTTTTTTTCCCCTBTIPPPPIv;.;VVTVV......;vVV;............",
-      "000.............2rrr2..;.20MmM000mMMMMMPPTTTTTTTTTCCCCCCCCTVPPPIv;.;;VVV;;....;vBBv;...........",
-      "mmm............2RPp22....mMPMM00MMMMMPPPWWWWWWWWWWWWWTCCCCCCBTPWTV;.;VTTV;.....;:BBb...........",
-      "mmm............2RrR....12pMMm.0mMMMMPPPWWWWPPPPPPPPPWWWTTCCCCBTTWTVv..VBBb;.....bBBB...........",
-      "mmm...........2rPRR....1PPPMm0mMMMMPPPPPPPPMPPPPPWWWWWWWWTCCCCCBTTBb;.VBTBb.....vBBB:..........",
-      "00............rRRr2...21PPR2.MMMMMPPPPPPPMPPPPWWWWWWWWWWWWTTCCCCbTTTB..bBBB:.....;Bbb;.........",
-      "m0............rRR2....2pPPR2mPPPMPPPPPMMMMPWWWWWWWWWWWWWWWWTTCCCCtTTTb;bBTCB.....;bbB;.........",
-      "m0...........2PRR2+...rPPR..MPPMMPPPPMMMPWWWWWWWWWWWWWWWWWWWTCCCCCCTTB:.:BBB:....;BBBb.........",
-      "m0...........RRR2....2PPPR.RPPPMPPPPMMPPWWWWWWWWWWWWTTWWWWWWTTCCCCcCTCB::BCCB:....;BBB:........",
-      "0............RRR2....2RRR..RPPPMPPPMMPPWWWWWWWWWWWWWWWTWWWWWTTTCCCCcCCC:.:BBB:....:BBB:........",
-      "0...........2aaA2...2RPPR.RPPPMPPPPPPPWWWWWWWWWWWWWWWWWTTWWWTTTCCCCcCCCC.:CCCc..;.:bCCb;.......",
-      "m...........aaAa....rRRP2.RPPPMMPPPPPWWWWWWWWWWWWWWWWWWWWWWTTTTTCCCCCCCC:.8CCB.....:BBB:.......",
-      "m...........aAAa....rRPP.2PPPpMMPPPPWWWWWWWWWWWWWWWWWWWWWWWWTTTCCCCCCCCCc.:CCC:....:BBB:.......",
-      "0...........aAAa....RPPR.rPPPMMMPPPPWWWWWWWWWWWWWWWWWWWWWWWWWTTCCCTTCCCCc.:CCCb....:CCC:.......",
-      "...........3AAA3....RRR22PPPPMMPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWTTCCCCCCCCCC:.cCCc.....bBBb.......",
-      "0..........3aaa3...3KKK22PPPMMMPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTCCCTTTcCCC8.cCCC.....bBBb.......",
-      "0..........3AaA3...3AAA.2PPPMMMPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWCCCCTTCCCC8.8CCC.....bCCc.......",
-      "0..........aAAa....aAAA.aAPPMMPPWWWWWWWWWWWWWWWWwWWWWWWWWWWWWWWTCCCTTTCCC8.8CCC:....8CCC.......",
-      "...........aAAa....aAAk.kKWPMMPWWWWWWWWWWWWWWWt..5WWWWWWWWWWWWWTCCCTTTCCCc.8CCC:....:CCC.......",
-      "...........aAAa....aAAa.kAKPMMPWWWWWWWWWWWWWWt....kWWWWWWWWWWWWTCCCTTTcCCc.:CCC:....:CCC.......",
-      "...........3Yya....kKKk.kKKWMMPWWWWWWWWWWWWWW9....5WWWWWWWWWWWWTCCTTTTcCCc.8CCC8....8CCC.......",
-      "...........3AaA....aAAa.aKKPMMPWWWWWWWWWWWWWW-....wWWWWWWWWWWWWTCCTTTTcccc.:ccc:....8CCC.......",
-      "...........3AAA....yKKY.kKKWMMPWWWWWWWWWWWWWWW+..1WWWWWWWWWWWWWTCCTWWTCCCc.8CCC:....8CCC.......",
-      "...........4YYY....4KKK.5KKKPMPWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWTCCWWWTccc8.8ccc.....cCCc.......",
-      "0..........3YYA3...3YYY33KKKPMPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWCCCWKKTCCC8.cccc.....cccc.......",
-      "0..........3yyy3...3KKK33YKKPMPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTCTWKKTccc8.cCCc.....cccc.......",
-      "0..........3yyY3....YYY3.YKKWPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTTTWKKCCCC8.cccc....8cCC8.......",
-      "0...........yYYy....YYYy34KKKPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTTTWKKKCCCc.8CCCc....8ccc8.......",
-      "0...........yYYy....3YYY34YKKPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWTTWWKKtCCCc.8ccc8....8ccc8.......",
-      "m...........yYYy3...3YYYy3YYKKPPWWKKWWWWWWWWWWWWWWWWWWWWWWWWWWTTWWKKCCCc.8cCCc.....8ccc8.......",
-      "m...........3yyY4...3yYYY.YYYKPPPWWKKWWWWWWWWWWWWWWWWWWWKWWWWTWWWKKlCCCc.8ccc8.....ccc8........",
-      "m............yYY4....4yYY4.YYYKWPWWKKKWWWWWWWWWWWWWWWWWWWWWWWWWWKKKCCCC888ccc8.....ccc8........",
-      ".............yYY44...4YYYY.yYYKKPPWWKKKWWWWWWWWWWWWWWWWWWWWWWWWKKKTCCCc78cCCc8....8ccc8........",
-      "mr...........3yYYy....4YYY..YYYKWPPWWKKKKWWWWWWWWWWWWWWWWWWWWWKKKLCCCC7.8ccc8.....ccc8.........",
-      "rr............yYYy....4YYYy44YYYKWPWWWKKYKKKWWWWWWWWWWWWWWWWKKYYKTCCC878CCCc8.....ccc8.........",
-      "rr............yYYy4...44yYy4.yYYYKKWWWWKYYYYKKKKKKKWWWWWWWWKKYYKTCCCC77cCcc.....8cccc8.........",
-      "22............44Yyy....4yYYyy44yYYKKWWWWKKYYYKKKKKKKWWWWWKKYYYKTTCCg..CCCcc.....8ccc...........",
-      "rrr2...........4yyy.....4yYYy44yYYYYKKWWKKKKKKKKKKKKKKKKKYYYykGTTCc777CCCc7.....8ccc...........",
-      "rrr2...........4yyY44....yyYYy4.yyYYYKKKKKKKKKKKKKKKKKYYYYYkKTTTCG7.7CCCC8.....cCCcc...........",
-      "rrr2...........44yyyy....4yyYyy444yYYYYKKKKKKKKKKYYYYYYYYyKKTTTGG.7gCCCC7......ccc8............",
-      "rrr2.............yyyy.....4yyYyy.44YYYYYYYkKKKKKKYYYYYKkkKTTTTG77.7GCCCG.....77ccc8............",
-      "..2222...........yyyYy4....44yyYyy.yyYYYYYYYyyyKykYkKKKKKTTTGg77.GCCcG7......cccc88............",
-      "..rrr2.............yyy4.....4yyYyY44.4yYYYYYYYYKKKKKKKKKTTGt77.ggCCCcg7......ccCc..............",
-      "..rrr2.............yyyy44.....4yYYyY66.4yYYYYYYKKKKKKKKKLg77777GGCCg7......7ccCCc.............6",
-      "..rrr2.............44yyy4.....4yyYYYYY66664yyYYKKKKKLK66...77GGTGCg77......cCCc77.............l",
-      ".....................yyy444.....4yyYYYyY466...666566....77ggGTgtgg7......77cCcc...............l",
-    ];
-    const colors = [
-      "#ff16ed", "#ff80fb", "#ff487f", "#ff9349", "#ffe122", "#ffff78", "#afff37",
-      "#3bffad", "#22faff", "#9ffeff", "#40afff", "#606cff", "#b354ff", "#ffffff",
-    ];
-    const keys = "0123456789:;+-mprayklgctbviwMPRAYKLGCTBVIW";
-
-    const dark = keys.length;
-    const tiles = frame.map(row => Array.from(row, key =>
-      key === "." ? dark : keys.indexOf(key)
-    ));
-
-    // Rasterize each glowing character just once, not on every frame.
-    const size = 20;
-    strip.width = (dark + 1) * size;
-    strip.height = size;
-    ink.fillStyle = "#05070e";
-    ink.fillRect(0, 0, strip.width, size);
-    ink.font = "bold 16px monospace";
-    ink.textAlign = "center";
-    for (let i = 0; i < keys.length; i++) {
-      const color = colors[i % colors.length];
-      const level = Math.floor(i / colors.length);
-      ink.fillStyle = color;
-      ink.globalAlpha = [0.05, 0.1, 0.16][level];
-      ink.fillRect(i * size, 0, size, size);
-      ink.globalAlpha = 1;
-      ink.shadowColor = color;
-      ink.shadowBlur = 5;
-      const glyph = level ? " 0@"[level] : "x-~="[i % 4];
-      ink.fillText(glyph, (i + 0.5) * size, 16);
-      ink.shadowBlur = 0;
-    }
-
-    ink.fillStyle = "#182035";
-    ink.fillText(".", (dark + 0.5) * size, 12);
-
-    // Turn the field, not the type, on portrait screens.
-    const vertical = innerHeight > innerWidth;
-    const pitch = Math.max(
-      Math.max(innerWidth, innerHeight) / frame[0].length,
-      Math.min(innerWidth, innerHeight) / frame.length
-    );
-    const cols = Math.ceil(innerWidth / pitch);
-    const rows = Math.ceil(innerHeight / pitch);
-    canvas.width = cols * size;
-    canvas.height = rows * size;
-    canvas.className = "iris";
-    canvas.setAttribute("aria-hidden", "true");
-    const radius = Math.hypot(cols, rows) / 2;
-    const previous = new Int8Array(rows * cols).fill(-1);
-    const start = performance.now();
-
-    function draw(now) {
-      const t = Math.max(0, now - start) / 740;
-      if (t >= 1) {
-        canvas.remove();
-        return;
-      }
-
-      // Move the rings through a stationary grid, leaving a clear aperture.
-      const opening = radius * t ** 2.3;
-      const width = 1 - 0.16 * Math.max(0, 1 - t * 5) ** 2 - 0.65 * t ** 2;
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const x = col - (cols - 1) / 2;
-          const y = row - (rows - 1) / 2;
-          const r = Math.sqrt(x * x + y * y);
-          const index = row * cols + col;
-          if (r < opening) {
-            if (previous[index] !== -1) {
-              ctx.clearRect(col * size, row * size, size, size);
-              previous[index] = -1;
-            }
-            continue;
-          }
-
-          const scale = (1 - opening / (r || 1)) / width;
-          const u = Math.round(47 + (vertical ? y : x) * scale);
-          const v = Math.round(25 + (vertical ? -x : y) * scale);
-          const tile = tiles[v]?.[u] ?? dark;
-          if (tile === previous[index]) continue;
-          previous[index] = tile;
-          ctx.drawImage(
-            strip, tile * size, 0, size, size,
-            col * size, row * size, size, size
-          );
-        }
-      }
-      requestAnimationFrame(draw);
-    }
-
-    document.documentElement.classList.add("landing");
-    draw(start);
-    document.body.append(canvas);
-  })();
-</script>
+<svg class="iris" display="none" viewBox="-950 -510 1900 1020" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- The 95 × 51 source is split by glyph. Each PNG is an ordinary transparent
+       color layer, not a texture address. Only the colors move; the 20-unit
+       character masks stay put. No renderer-dependent displacement filters. -->
+  <defs font-family="monospace" font-size="16" font-weight="bold" text-anchor="middle" fill="white" style="text-shadow:0 0 5px white">
+    <pattern id="iris-night" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#05070e"/>
+      <circle cx="10" cy="10" r="1.3" fill="#182035"/>
+    </pattern>
+    <pattern id="iris-tile-bright" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.16"/>
+      <text x="10" y="16">@</text>
+    </pattern>
+    <mask id="iris-bright" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-bright)"/>
+    </mask>
+    <pattern id="iris-tile-mid" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.1"/>
+      <text x="10" y="16">0</text>
+    </pattern>
+    <mask id="iris-mid" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-mid)"/>
+    </mask>
+    <pattern id="iris-tile-low" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.05"/>
+      <text x="10" y="16">x</text>
+    </pattern>
+    <mask id="iris-low" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-low)"/>
+    </mask>
+    <pattern id="iris-tile-bar" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.05"/>
+      <text x="10" y="16">=</text>
+    </pattern>
+    <mask id="iris-bar" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-bar)"/>
+    </mask>
+    <pattern id="iris-tile-wave" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.05"/>
+      <text x="10" y="16">~</text>
+    </pattern>
+    <mask id="iris-wave" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-wave)"/>
+    </mask>
+    <pattern id="iris-tile-dash" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill-opacity="0.05"/>
+      <text x="10" y="16">-</text>
+    </pattern>
+    <mask id="iris-dash" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020" style="mask-type:alpha">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-tile-dash)"/>
+    </mask>
+    <pattern id="iris-hot" x="10" y="10" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#2d2f35"/><text x="10" y="16">@</text>
+    </pattern>
+    <!-- 32 discrete quarter-symmetric outlines, in half-cell units. At t = i/32
+         the hole radius is 52 t^2.3 cells and the white core extends another
+         14.8 w, where w = 1 - .16 max(0, 1 - 5t)^2 - .65 t^2.
+         Each row reaches ceil(sqrt(radius² - row²)) - .5 cells from center.
+         Animate the paths directly: WebKit can freeze a referenced animated
+         path in a mask. The dark rim below repeats the hole's exact frames. -->
+    <clipPath id="iris-hot-area">
+      <path transform="scale(10)">
+        <animate attributeName="d" calcMode="discrete" dur="740ms" values="
+          M7 -25v2h4v2h4v2h2v2h2v2h2v4h2v4h2v14h-2v4h-2v4h-2v2h-2v2h-2v2h-4v2h-4v2H-7v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-14h2v-4h2v-4h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M3 -27v2h8v2h4v2h2v2h2v2h2v2h2v4h2v8h2v6h-2v8h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-8v2H-3v-2h-8v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-8h-2v-6h2v-8h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h8v-2Z;
+          M9 -27v2h4v2h4v2h2v2h2v2h2v4h2v4h2v18h-2v4h-2v4h-2v2h-2v2h-2v2h-4v2h-4v2H-9v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-18h2v-4h2v-4h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M5 -29v2h6v2h4v2h4v2h2v2h2v4h2v4h2v6h2v10h-2v6h-2v4h-2v4h-2v2h-2v2h-4v2h-4v2h-6v2H-5v-2h-6v-2h-4v-2h-4v-2h-2v-2h-2v-4h-2v-4h-2v-6h-2v-10h2v-6h2v-4h2v-4h2v-2h2v-2h4v-2h4v-2h6v-2Z;
+          M9 -29v2h4v2h4v2h2v2h2v2h2v2h2v4h2v4h2v18h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2H-9v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-18h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M5 -31v2h6v2h4v2h4v2h2v2h2v2h2v4h2v4h2v6h2v10h-2v6h-2v4h-2v4h-2v2h-2v2h-2v2h-4v2h-4v2h-6v2H-5v-2h-6v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-6h-2v-10h2v-6h2v-4h2v-4h2v-2h2v-2h2v-2h4v-2h4v-2h6v-2Z;
+          M9 -31v2h4v2h4v2h2v2h4v4h2v2h2v4h2v4h2v18h-2v4h-2v4h-2v2h-2v4h-4v2h-2v2h-4v2h-4v2H-9v-2h-4v-2h-4v-2h-2v-2h-4v-4h-2v-2h-2v-4h-2v-4h-2v-18h2v-4h2v-4h2v-2h2v-4h4v-2h2v-2h4v-2h4v-2Z;
+          M11 -31v2h4v2h4v2h2v2h2v2h2v2h2v4h2v4h2v22h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2H-11v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-22h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M7 -33v2h6v2h4v2h2v2h4v2h2v4h2v2h2v4h2v6h2v14h-2v6h-2v4h-2v2h-2v4h-2v2h-4v2h-2v2h-4v2h-6v2H-7v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-14h2v-6h2v-4h2v-2h2v-4h2v-2h4v-2h2v-2h4v-2h6v-2Z;
+          M11 -33v2h4v2h4v2h2v2h2v2h2v2h2v2h2v4h2v4h2v22h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2H-11v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-22h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M7 -35v2h6v2h4v2h4v2h2v2h2v2h2v2h2v4h2v4h2v6h2v14h-2v6h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2h-6v2H-7v-2h-6v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-6h-2v-14h2v-6h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2h6v-2Z;
+          M5 -37v2h8v2h4v2h4v2h2v2h2v2h2v2h2v2h2v4h2v4h2v8h2v10h-2v8h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2h-8v2H-5v-2h-8v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-8h-2v-10h2v-8h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2h8v-2Z;
+          M11 -37v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v22h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M11 -39v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v22h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M11 -41v2h6v2h4v2h2v2h4v2h2v2h2v2h2v4h2v2h2v4h2v6h2v22h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h6v-2Z;
+          M11 -43v2h6v2h4v2h4v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v6h2v22h-2v6h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2h6v-2Z;
+          M13 -45v2h6v2h4v2h2v2h4v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v26h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-6v2H-13v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-26h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h6v-2Z;
+          M7 -49v2h8v2h6v2h4v2h2v2h4v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v8h2v14h-2v8h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-6v2h-8v2H-7v-2h-8v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-8h-2v-14h2v-8h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h6v-2h8v-2Z;
+          M11 -51v2h6v2h6v2h4v2h2v2h2v2h4v2h2v2h2v4h2v2h2v2h2v4h2v6h2v6h2v22h-2v6h-2v6h-2v4h-2v2h-2v2h-2v4h-2v2h-2v2h-4v2h-2v2h-2v2h-4v2h-6v2h-6v2H-11v-2h-6v-2h-6v-2h-4v-2h-2v-2h-2v-2h-4v-2h-2v-2h-2v-4h-2v-2h-2v-2h-2v-4h-2v-6h-2v-6h-2v-22h2v-6h2v-6h2v-4h2v-2h2v-2h2v-4h2v-2h2v-2h4v-2h2v-2h2v-2h4v-2h6v-2h6v-2Z;
+          M21 -51v2h4v2h4v2h2v2h4v2h2v2h2v2h2v2h2v4h2v2h2v4h2v4h2v6h2v10h2v10h-2v10h-2v6h-2v4h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-4v2H-21v-2h-4v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-4h-2v-6h-2v-10h-2v-10h2v-10h2v-6h2v-4h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h4v-2Z;
+          M29 -51v2h2v2h4v2h2v2h2v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v6h2v26h-2v6h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2H-29v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-26h2v-6h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2Z;
+          M35 -51v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v4h2v4h2v10h2v18h-2v10h-2v4h-2v4h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H-35v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-10h-2v-18h2v-10h2v-4h2v-4h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2Z;
+          M41 -51v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v2h2v6h2v6h2v10h2v14h-2v10h-2v6h-2v6h-2v2h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H-41v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-2h-2v-6h-2v-6h-2v-10h-2v-14h2v-10h2v-6h2v-6h2v-2h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2Z;
+          M47 -51v2h2v2h2v2h2v4h2v2h2v2h2v4h2v4h2v6h2v6h2v10h2v14h-2v10h-2v6h-2v6h-2v4h-2v4h-2v2h-2v2h-2v4h-2v2h-2v2h-2v2H-47v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-10h-2v-14h2v-10h2v-6h2v-6h2v-4h2v-4h2v-2h2v-2h2v-4h2v-2h2v-2h2v-2Z;
+          M53 -51v2h2v4h2v2h2v2h2v4h2v4h2v4h2v4h2v6h2v12h2v14h-2v12h-2v6h-2v4h-2v4h-2v4h-2v4h-2v2h-2v2h-2v4h-2v2H-53v-2h-2v-4h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-6h-2v-12h-2v-14h2v-12h2v-6h2v-4h2v-4h2v-4h2v-4h2v-2h2v-2h2v-4h2v-2Z;
+          M59 -51v4h2v2h2v2h2v4h2v4h2v4h2v4h2v6h2v10h2v22h-2v10h-2v6h-2v4h-2v4h-2v4h-2v4h-2v2h-2v2h-2v4H-59v-4h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-6h-2v-10h-2v-22h2v-10h2v-6h2v-4h2v-4h2v-4h2v-4h2v-2h2v-2h2v-4Z;
+          M65 -51v4h2v2h2v4h2v4h2v4h2v4h2v6h2v8h2v30h-2v8h-2v6h-2v4h-2v4h-2v4h-2v4h-2v2h-2v4H-65v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-6h-2v-8h-2v-30h2v-8h2v-6h2v-4h2v-4h2v-4h2v-4h2v-2h2v-4Z;
+          M71 -51v4h2v2h2v4h2v4h2v4h2v6h2v8h2v12h2v14h-2v12h-2v8h-2v6h-2v4h-2v4h-2v4h-2v2h-2v4H-71v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-6h-2v-8h-2v-12h-2v-14h2v-12h2v-8h2v-6h2v-4h2v-4h2v-4h2v-2h2v-4Z;
+          M77 -51v4h2v2h2v4h2v6h2v4h2v6h2v10h2v30h-2v10h-2v6h-2v4h-2v6h-2v4h-2v2h-2v4H-77v-4h-2v-2h-2v-4h-2v-6h-2v-4h-2v-6h-2v-10h-2v-30h2v-10h2v-6h2v-4h2v-6h2v-4h2v-2h2v-4Z;
+          M83 -51v4h2v2h2v4h2v6h2v6h2v6h2v12h2v22h-2v12h-2v6h-2v6h-2v6h-2v4h-2v2h-2v4H-83v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-6h-2v-12h-2v-22h2v-12h2v-6h2v-6h2v-6h2v-4h2v-2h2v-4Z;
+          M89 -51v2h2v4h2v4h2v6h2v6h2v8h2v12h2v18h-2v12h-2v8h-2v6h-2v6h-2v4h-2v4h-2v2H-89v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-8h-2v-12h-2v-18h2v-12h2v-8h2v-6h2v-6h2v-4h2v-4h2v-2Z;
+          M95 -51v2h2v4h2v4h2v4h2v8h2v8h2v14h2v14h-2v14h-2v8h-2v8h-2v4h-2v4h-2v4h-2v2H-95v-2h-2v-4h-2v-4h-2v-4h-2v-8h-2v-8h-2v-14h-2v-14h2v-14h2v-8h2v-8h2v-4h2v-4h2v-4h2v-2Z" fill="freeze"/>
+      </path>
+    </clipPath>
+    <mask id="iris-open" maskUnits="userSpaceOnUse" x="-950" y="-510" width="1900" height="1020">
+      <rect x="-950" y="-510" width="1900" height="1020" fill="white"/>
+      <path transform="scale(10)" fill="black">
+        <animate attributeName="d" calcMode="discrete" dur="740ms" values="
+          M0 0;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -3v2h2v2h-2v2H-1v-2h-2v-2h2v-2Z;
+          M3 -3v6H-3v-6Z;
+          M1 -5v2h2v2h2v2h-2v2h-2v2H-1v-2h-2v-2h-2v-2h2v-2h2v-2Z;
+          M3 -5v2h2v6h-2v2H-3v-2h-2v-6h2v-2Z;
+          M3 -7v2h2v2h2v6h-2v2h-2v2H-3v-2h-2v-2h-2v-6h2v-2h2v-2Z;
+          M3 -9v2h4v4h2v6h-2v4h-4v2H-3v-2h-4v-4h-2v-6h2v-4h4v-2Z;
+          M5 -11v2h2v2h2v2h2v10h-2v2h-2v2h-2v2H-5v-2h-2v-2h-2v-2h-2v-10h2v-2h2v-2h2v-2Z;
+          M5 -13v2h4v2h2v4h2v10h-2v4h-2v2h-4v2H-5v-2h-4v-2h-2v-4h-2v-10h2v-4h2v-2h4v-2Z;
+          M7 -15v2h2v2h2v2h2v2h2v14h-2v2h-2v2h-2v2h-2v2H-7v-2h-2v-2h-2v-2h-2v-2h-2v-14h2v-2h2v-2h2v-2h2v-2Z;
+          M3 -19v2h6v2h2v2h2v2h2v2h2v6h2v6h-2v6h-2v2h-2v2h-2v2h-2v2h-6v2H-3v-2h-6v-2h-2v-2h-2v-2h-2v-2h-2v-6h-2v-6h2v-6h2v-2h2v-2h2v-2h2v-2h6v-2Z;
+          M7 -21v2h4v2h2v2h2v2h2v2h2v4h2v14h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2H-7v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-14h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2Z;
+          M3 -25v2h8v2h2v2h4v2h2v4h2v2h2v8h2v6h-2v8h-2v2h-2v4h-2v2h-4v2h-2v2h-8v2H-3v-2h-8v-2h-2v-2h-4v-2h-2v-4h-2v-2h-2v-8h-2v-6h2v-8h2v-2h2v-4h2v-2h4v-2h2v-2h8v-2Z;
+          M9 -27v2h4v2h4v2h2v2h2v2h2v4h2v4h2v18h-2v4h-2v4h-2v2h-2v2h-2v2h-4v2h-4v2H-9v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-18h2v-4h2v-4h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M9 -31v2h6v2h2v2h4v2h2v2h2v4h2v2h2v6h2v18h-2v6h-2v2h-2v4h-2v2h-2v2h-4v2h-2v2h-6v2H-9v-2h-6v-2h-2v-2h-4v-2h-2v-2h-2v-4h-2v-2h-2v-6h-2v-18h2v-6h2v-2h2v-4h2v-2h2v-2h4v-2h2v-2h6v-2Z;
+          M9 -35v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v18h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-9v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-18h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M11 -39v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v22h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M13 -43v2h6v2h4v2h2v2h2v2h4v2h2v4h2v2h2v2h2v4h2v6h2v26h-2v6h-2v4h-2v2h-2v2h-2v4h-2v2h-4v2h-2v2h-2v2h-4v2h-6v2H-13v-2h-6v-2h-4v-2h-2v-2h-2v-2h-4v-2h-2v-4h-2v-2h-2v-2h-2v-4h-2v-6h-2v-26h2v-6h2v-4h2v-2h2v-2h2v-4h2v-2h4v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M7 -49v2h8v2h6v2h4v2h2v2h4v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v8h2v14h-2v8h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-6v2h-8v2H-7v-2h-8v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-8h-2v-14h2v-8h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h6v-2h8v-2Z;
+          M19 -51v2h4v2h4v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v4h2v6h2v26h-2v6h-2v4h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2h-4v2H-19v-2h-4v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-6h-2v-26h2v-6h2v-4h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2h4v-2Z;
+          M31 -51v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v4h2v4h2v8h2v22h-2v8h-2v4h-2v4h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2H-31v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-8h-2v-22h2v-8h2v-4h2v-4h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2Z;
+          M41 -51v2h2v2h2v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v6h2v8h2v18h-2v8h-2v6h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H-41v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-8h-2v-18h2v-8h2v-6h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2Z;
+          M49 -51v2h2v2h2v2h2v2h2v4h2v2h2v4h2v4h2v4h2v6h2v12h2v14h-2v12h-2v6h-2v4h-2v4h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2H-49v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-6h-2v-12h-2v-14h2v-12h2v-6h2v-4h2v-4h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2Z;
+          M57 -51v2h2v2h2v2h2v4h2v2h2v4h2v4h2v6h2v6h2v10h2v18h-2v10h-2v6h-2v6h-2v4h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2H-57v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-10h-2v-18h2v-10h2v-6h2v-6h2v-4h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2Z;
+          M67 -51v4h2v2h2v4h2v4h2v4h2v4h2v8h2v8h2v26h-2v8h-2v8h-2v4h-2v4h-2v4h-2v4h-2v2h-2v4H-67v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-8h-2v-8h-2v-26h2v-8h2v-8h2v-4h2v-4h2v-4h2v-4h2v-2h2v-4Z;
+          M75 -51v4h2v2h2v4h2v4h2v6h2v6h2v8h2v34h-2v8h-2v6h-2v6h-2v4h-2v4h-2v2h-2v4H-75v-4h-2v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-8h-2v-34h2v-8h2v-6h2v-6h2v-4h2v-4h2v-2h2v-4Z;
+          M83 -51v4h2v2h2v4h2v6h2v6h2v6h2v12h2v22h-2v12h-2v6h-2v6h-2v6h-2v4h-2v2h-2v4H-83v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-6h-2v-12h-2v-22h2v-12h2v-6h2v-6h2v-6h2v-4h2v-2h2v-4Z" fill="freeze"/>
+      </path>
+    </mask>
+  </defs>
+  <g mask="url(#iris-open)">
+    <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-night)"/>
+    <!-- Scale the original field about its center at the main ring's radius
+         (26 cells): w + 52 t^2.3 / 26. All six layers share this motion. -->
+    <g mask="url(#iris-low)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzBAMAAAADVMnnAAAAMFBMVEUAAAD/Fu2zVP8i+v//4SIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABfvQjVAAAAAXRSTlMAQObYZgAAAPtJREFUeNq9k+0NhCAMhtuDAWADjglIboH+YP+ZTgENKGDx5BoxYPrYtx8AICjITMVltAWwBiqGWmXOYf+OX9BClcgD4PrS+9FCF3iFvc5/8LqIgMCxUieqC/dCgSqPHNOD/jAaACdowNuAmRVBTQdY5n6B50gajSCGAXELGCmVmF4ZscZwz7bbnHPIAZnWY2WFvwAiceqQSrNAg4DbARiVtBldNfrYOVoENSSJTw3wnc65OEqn2aBezrUZX1RRYzBqAHVVRVlFCqENkrjDLTuaGkD0Je6VDu6rJj904aiThQNuWZOsKrA+XrKHUkYCJNudtioRM4RPRM//CxrPETQi7OFuAAAAAElFTkSuQmCC" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <g mask="url(#iris-dash)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzBAMAAAADVMnnAAAAMFBMVEUAAAD/gPv//3if/v////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACm1HwTAAAAAXRSTlMAQObYZgAAADBJREFUeNpjYBgFgw0wDj4No2AU0AQw0dh8ZgYGBZI0sNAovyqMxvUoGAWjgOpFJQB5sgBQOSNVmwAAAABJRU5ErkJggg==" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <g mask="url(#iris-wave)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzAgMAAACMFDxHAAAADFBMVEUAAAD/SH9Ar/+v/zdGaQS9AAAAAXRSTlMAQObYZgAAAJ1JREFUeNrtk80NwzAIRglKJQ6V7BE8SA+M0JHYsKt0hFaVEiDiU2Opx3Ky/YR5+IfoE0qTsSCwQoCIAqDa69LLwdbcSU862S4VG2Ef9rXusCcnMXPdSNgGSQnGENn6S7aecLgPI3axuJdIAEkrZKTDGvEY4Z2fewyMgdXrCOASPF38H7Nxn/7iPwQXWL1/A8+0enXQ3qSVqbf2CNMX1z8NVtZmrCIAAAAASUVORK5CYII=" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <g mask="url(#iris-bar)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzAgMAAACMFDxHAAAADFBMVEUAAABgbP//k0k7/637+4AbAAAAAXRSTlMAQObYZgAAAKVJREFUeNqtkNENwyAMRG3DZ6TQDTpIP/yRATISozFAh8kA/ShKVaG2d0ionCyE/MSdjciX4llIftaPNtnVEVCvRgkCJSFb7TegDVx8j4peRE+Kx2VrwCXeSok4YSB4wW48l6tMlhkFNghmTjUPdDY3y4OgE5NZP7P+lfjkv74utOtnwMJeUHAbzj6I11JoNibhTuJXNu5BwPqQEmBECaUe2OmV/QTKUBOpAe0dUgAAAABJRU5ErkJggg==" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <g mask="url(#iris-mid)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzBAMAAAADVMnnAAAAMFBMVEUAAAD/Fu3/SH+zVP//gPtgbP+f/v9Ar/8i+v//k0n//////3j/4SKv/zc7/60AAAAX6jYqAAAAAXRSTlMAQObYZgAAAhlJREFUeNqVlD1y2zAQhR9p0YJGiAbMCTw6gWbi9D6Cm6T2EdilZcnKw9ZdjqAjoLcKH8FVSp8hWID4WRIkpdWIBKH9dvftggJQw1l5pGtR134DuHt8/EH36hemVqra+tOtUFAonszzCT/px9+RKGK8B/NVtKin4Z5zgN9RYbk5DYsKzRgozYcS1Im/EfFcnSh6Nc1gJTPnITS/J5ptj4zUfPFVUFH7oKYnBRZsOwJIwQZqylTON4gegNI9KZWN3KR9HWZQzlTS+GK2Qw4Vh7YJT4ndY+uAP2CAh9ZVK6xYixtNZHd3/TIgqKImKelttyoBTHS/C426TgYBYXo5oLlVODHbZOetX2yTFc6A3RVpGpH698Skaf4uwg44n+POy/LsHNCfkyOH+NBmhi177FkG1lWRq4kysFZFEV2HLjM7mVZxzfnjtnmKaxOeMrTihkkTYCqLdtEL7l1rjwYHrsjAdGvpZM+e1ha8U1rOh38xcjsEQCWAnj3cYgxIPVvRNwOQr+jSV3QpwRBcdKMxY1a266oHvq+rRqoZR6yrhpgBdD6PEO0wO6ZCE5UhDsY51Xx8iKdJTqS82xkL5ACbRfJTtU9UjAFJKS6mMD1q9iE2agpI7RK4V29/HnWWi77YA6spCSl63/vwLXiPYgoL6HQa9zh84pWANgdoW3ZCHMKlwxTwKRCuzj79v7e1D6Zi8I3eX/j3FWbtgP+HjnpfWIdAEwAAAABJRU5ErkJggg==" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <g mask="url(#iris-bright)">
+      <image x="-950" y="-510" width="1900" height="1020" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAAAzBAMAAAADVMnnAAAAMFBMVEUAAAD/gPv/Fu2zVP9gbP//SH+f/v9Ar/8i+v//////k0n//3j/4SKv/zc7/60AAAC1xYa8AAAAAXRSTlMAQObYZgAAAxBJREFUeNqdlr1OG0EUha8dHIy9shhHjuQu3rxAorwABQqtHYkeKWhYN5EraF3ZUyHcrDLaxnUqaCysAcn9TpE+DRXiMXLvzP54d8dJlCl2hTjfnnPuHSQA/v/U7KtuHn7df4fvV7VP9OOeS9/4YpU+Pn173iPx0RIOpHGa6utWzhg7JOKYfntcBUZDA1g9e8s5AuwDEka7f+zugUDdyrkQF1+J2Pu8y4L0dco/ID0CQpyzN5jfaK8qiegx8EnPpDkhEpf9c9jjR5RpUgKGVMEnA9aXC8ovw0DMeXgEJ6TdL1v0EGBdbDBAbZchZTzmfAInFw6gQQZsWDfTRL1NhUVeI3FFFhMnUGNo4Pt9mdQIxJSfweUcKgQlqvVg0B2wbqaXMhBidmHjXE0qa2a9BqXx0zw2UzOY7ItJuYQBTocEdAepwRgBzCSm5uul1i2E2HBEFViaJxxbQAAyAKIALBEYwQjzsLyBDO3CoTkvl2gRwIAd+rmB6RFYQLiAUQ83VwJwrjwFTK70/FhS5xo2LugJwDM1+Su3Sd3WmD/oFwBcBD8jYFoClktyIaCol9/FLEiAZiGSidXKliblQXrHZzwFRBmA9iK7FQD/ArTuUuAG4CADmg5gQ6WhvXYA3AmY0tC+cwKJphgJAbXJHbY6jENXB72hPbRVNwVusinJMHXYHqteErQF5HuIVoU7Udi0VwXCWbSqXO1kTHrjqUUF4NF94lCI5BkA1B0rAXys7kWxbwZ4GuIqIFVVnQNaManKACZqVmt7ZrY6Zv1onanXMpTRrXtI2th4et2Pihbqfjegk0zrLX2kAuGaalYiXqDFFqEehXBuLQEok1RxlkrpVXKTXAA11/FaRlorZWyih5j+QJ0lNun6FH03RoL0ehW4DfLq+HWpkvOg4TmAXUBmEad6rTcrfo33Yuq8finlWeJBo17xb0+wY0zZwj1Utg1w2+b8CTriGnZ+PSOgDRulVkbf+eO/NF5CmFioT292c/egLGGAnwCdFzui3T1QTE8EfuG78/zyFz0RXv7Dc/LON/EbBVw90/MaJkAAAAAASUVORK5CYII=" style="image-rendering:pixelated">
+        <animateTransform attributeName="transform" type="scale" dur="740ms" values="0.84;0.925;0.984;1.019;1.042;1.074;1.118;1.174;1.244;1.327;1.425;1.538;1.666;1.811;1.973;2.153;2.35" fill="freeze"/>
+      </image>
+    </g>
+    <rect x="-950" y="-510" width="1900" height="1020" fill="url(#iris-hot)" clip-path="url(#iris-hot-area)"/>
+    <path fill="#05070e" stroke="#05070e" stroke-width="4" transform="scale(10)">
+      <animate attributeName="d" calcMode="discrete" dur="740ms" values="
+          M0 0;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -1v2H-1v-2Z;
+          M1 -3v2h2v2h-2v2H-1v-2h-2v-2h2v-2Z;
+          M3 -3v6H-3v-6Z;
+          M1 -5v2h2v2h2v2h-2v2h-2v2H-1v-2h-2v-2h-2v-2h2v-2h2v-2Z;
+          M3 -5v2h2v6h-2v2H-3v-2h-2v-6h2v-2Z;
+          M3 -7v2h2v2h2v6h-2v2h-2v2H-3v-2h-2v-2h-2v-6h2v-2h2v-2Z;
+          M3 -9v2h4v4h2v6h-2v4h-4v2H-3v-2h-4v-4h-2v-6h2v-4h4v-2Z;
+          M5 -11v2h2v2h2v2h2v10h-2v2h-2v2h-2v2H-5v-2h-2v-2h-2v-2h-2v-10h2v-2h2v-2h2v-2Z;
+          M5 -13v2h4v2h2v4h2v10h-2v4h-2v2h-4v2H-5v-2h-4v-2h-2v-4h-2v-10h2v-4h2v-2h4v-2Z;
+          M7 -15v2h2v2h2v2h2v2h2v14h-2v2h-2v2h-2v2h-2v2H-7v-2h-2v-2h-2v-2h-2v-2h-2v-14h2v-2h2v-2h2v-2h2v-2Z;
+          M3 -19v2h6v2h2v2h2v2h2v2h2v6h2v6h-2v6h-2v2h-2v2h-2v2h-2v2h-6v2H-3v-2h-6v-2h-2v-2h-2v-2h-2v-2h-2v-6h-2v-6h2v-6h2v-2h2v-2h2v-2h2v-2h6v-2Z;
+          M7 -21v2h4v2h2v2h2v2h2v2h2v4h2v14h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2H-7v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-14h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2Z;
+          M3 -25v2h8v2h2v2h4v2h2v4h2v2h2v8h2v6h-2v8h-2v2h-2v4h-2v2h-4v2h-2v2h-8v2H-3v-2h-8v-2h-2v-2h-4v-2h-2v-4h-2v-2h-2v-8h-2v-6h2v-8h2v-2h2v-4h2v-2h4v-2h2v-2h8v-2Z;
+          M9 -27v2h4v2h4v2h2v2h2v2h2v4h2v4h2v18h-2v4h-2v4h-2v2h-2v2h-2v2h-4v2h-4v2H-9v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-18h2v-4h2v-4h2v-2h2v-2h2v-2h4v-2h4v-2Z;
+          M9 -31v2h6v2h2v2h4v2h2v2h2v4h2v2h2v6h2v18h-2v6h-2v2h-2v4h-2v2h-2v2h-4v2h-2v2h-6v2H-9v-2h-6v-2h-2v-2h-4v-2h-2v-2h-2v-4h-2v-2h-2v-6h-2v-18h2v-6h2v-2h2v-4h2v-2h2v-2h4v-2h2v-2h6v-2Z;
+          M9 -35v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v18h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-9v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-18h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M11 -39v2h6v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v6h2v22h-2v6h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-6v2H-11v-2h-6v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-6h-2v-22h2v-6h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M13 -43v2h6v2h4v2h2v2h2v2h4v2h2v4h2v2h2v2h2v4h2v6h2v26h-2v6h-2v4h-2v2h-2v2h-2v4h-2v2h-4v2h-2v2h-2v2h-4v2h-6v2H-13v-2h-6v-2h-4v-2h-2v-2h-2v-2h-4v-2h-2v-4h-2v-2h-2v-2h-2v-4h-2v-6h-2v-26h2v-6h2v-4h2v-2h2v-2h2v-4h2v-2h4v-2h2v-2h2v-2h4v-2h6v-2Z;
+          M7 -49v2h8v2h6v2h4v2h2v2h4v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v8h2v14h-2v8h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-4v2h-2v2h-4v2h-6v2h-8v2H-7v-2h-8v-2h-6v-2h-4v-2h-2v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-8h-2v-14h2v-8h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h4v-2h2v-2h4v-2h6v-2h8v-2Z;
+          M19 -51v2h4v2h4v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v4h2v6h2v26h-2v6h-2v4h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2h-4v2h-4v2H-19v-2h-4v-2h-4v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-6h-2v-26h2v-6h2v-4h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2h4v-2h4v-2Z;
+          M31 -51v2h4v2h2v2h2v2h2v2h2v2h2v2h2v2h2v4h2v4h2v4h2v4h2v8h2v22h-2v8h-2v4h-2v4h-2v4h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-4v2H-31v-2h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-8h-2v-22h2v-8h2v-4h2v-4h2v-4h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h4v-2Z;
+          M41 -51v2h2v2h2v2h2v2h2v2h2v2h2v4h2v2h2v4h2v6h2v6h2v8h2v18h-2v8h-2v6h-2v6h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2H-41v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-8h-2v-18h2v-8h2v-6h2v-6h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2Z;
+          M49 -51v2h2v2h2v2h2v2h2v4h2v2h2v4h2v4h2v4h2v6h2v12h2v14h-2v12h-2v6h-2v4h-2v4h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2h-2v2H-49v-2h-2v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-6h-2v-12h-2v-14h2v-12h2v-6h2v-4h2v-4h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2h2v-2Z;
+          M57 -51v2h2v2h2v2h2v4h2v2h2v4h2v4h2v6h2v6h2v10h2v18h-2v10h-2v6h-2v6h-2v4h-2v4h-2v2h-2v4h-2v2h-2v2h-2v2H-57v-2h-2v-2h-2v-2h-2v-4h-2v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-10h-2v-18h2v-10h2v-6h2v-6h2v-4h2v-4h2v-2h2v-4h2v-2h2v-2h2v-2Z;
+          M67 -51v4h2v2h2v4h2v4h2v4h2v4h2v8h2v8h2v26h-2v8h-2v8h-2v4h-2v4h-2v4h-2v4h-2v2h-2v4H-67v-4h-2v-2h-2v-4h-2v-4h-2v-4h-2v-4h-2v-8h-2v-8h-2v-26h2v-8h2v-8h2v-4h2v-4h2v-4h2v-4h2v-2h2v-4Z;
+          M75 -51v4h2v2h2v4h2v4h2v6h2v6h2v8h2v34h-2v8h-2v6h-2v6h-2v4h-2v4h-2v2h-2v4H-75v-4h-2v-2h-2v-4h-2v-4h-2v-6h-2v-6h-2v-8h-2v-34h2v-8h2v-6h2v-6h2v-4h2v-4h2v-2h2v-4Z;
+          M83 -51v4h2v2h2v4h2v6h2v6h2v6h2v12h2v22h-2v12h-2v6h-2v6h-2v6h-2v4h-2v2h-2v4H-83v-4h-2v-2h-2v-4h-2v-6h-2v-6h-2v-6h-2v-12h-2v-22h2v-12h2v-6h2v-6h2v-6h2v-4h2v-2h2v-4Z" fill="freeze"/>
+    </path>
+  </g>
+</svg>
