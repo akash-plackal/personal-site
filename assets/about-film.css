@@ -1,0 +1,41 @@
+:host {
+  position: relative;
+  z-index: 101;
+}
+.stage {
+  display: flow-root;
+  position: sticky;
+  top: calc(-1 * var(--extra, 0px));
+  height: calc(100dvh + var(--extra, 0px));
+}
+.stage[hidden] {
+  display: none;
+}
+.stage::before,
+.viewport {
+  position: absolute;
+  left: calc(50% - 50vw);
+  width: 100vw;
+}
+.stage::before {
+  content: "";
+  inset-block: 0;
+  background: var(--bg);
+  z-index: -1;
+}
+.viewport {
+  bottom: 0;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.static,
+.static .viewport {
+  height: auto;
+  position: relative;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,59 @@
+<template>
+  <link rel="stylesheet" href="/assets/about-film.css" />
+  <div class="stage" hidden>
+    <slot></slot>
+    <div class="viewport">
+      <canvas id="orbit" aria-hidden="true"></canvas>
+    </div>
+  </div>
+</template>
+<script>
+  (() => {
+    if (!("IntersectionObserver" in window)) return;
+    const film = document.getElementById("about-film");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) film.style.paddingBottom = "clamp(150px, 25vw, 280px)";
+    else {
+      film.style.height = "calc(100dvh + max(1750px, 289svh))";
+      // Bring the Bio into the stage without moving the sections below it
+      // when the animation loads.
+      film.style.marginBottom = "max(-50dvh, -18rem)";
+    }
+    // Keep the orbit and its stylesheet out of the initial load and prerender.
+    function load() {
+      if (!scrollY) return;
+      window.removeEventListener("scroll", load);
+      const observer = new IntersectionObserver(
+        async ([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          try {
+            const root = film.attachShadow({ mode: "open" });
+            const content = film.querySelector("template").content;
+            const link = content.querySelector("link");
+            const styles = new Promise((resolve, reject) => {
+              link.onload = resolve;
+              link.onerror = reject;
+            });
+            // Keep the original text visible while both assets load.
+            const slot = document.createElement("slot");
+            root.append(link, slot);
+            const [{ mount }] = await Promise.all([
+              import("/assets/about-film.js"),
+              styles,
+            ]);
+            slot.replaceWith(content);
+            mount(root, reduced);
+          } catch {
+            film.style.height = film.style.paddingBottom = film.style.marginBottom = "";
+            film.shadowRoot?.replaceChildren(document.createElement("slot"));
+          }
+        },
+        { rootMargin: "80% 0px" },
+      );
+      observer.observe(film);
+    }
+    window.addEventListener("scroll", load);
+    load();
+  })();
+</script>

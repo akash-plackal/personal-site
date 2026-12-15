@@ -93,6 +93,11 @@ body {
   background: var(--bg);
 }
 
+#about-film {
+  display: flow-root;
+  margin-bottom: 1.5rem;
+}
+
 .hero {
   display: grid;
   gap: 1.25rem;
@@ -125,7 +130,7 @@ h1 {
 .about-hero-media {
   margin: 0;
   position: relative;
-  width: fit-content;
+  width: min(100%, 22rem);
   isolation: isolate;
   view-transition-name: hero-avatar;
   will-change: transform;
@@ -133,7 +138,7 @@ h1 {
 
 .about-photo {
   display: block;
-  width: min(100%, 22rem);
+  width: 100%;
   height: auto;
   border-radius: var(--radius-control);
   border: 1px solid var(--line);
@@ -633,10 +638,7 @@ h2.profile-kicker {
   text-decoration-color: transparent;
   position: relative;
   isolation: isolate;
-  transform: translateY(0);
-  transition:
-    transform var(--duration-feedback) ease-out,
-    filter var(--duration-feedback) ease-out;
+  transition: transform var(--duration-feedback) ease-out;
 }
 
 /* Soft bloom behind the key. Reuses the shared halo pseudo, but blurred and
@@ -667,9 +669,7 @@ h2.profile-kicker {
   z-index: -2;
   transition:
     transform var(--duration-feedback) ease-out,
-    box-shadow var(--duration-feedback) ease-out,
-    background-color var(--duration-feedback) ease-out,
-    border-color var(--duration-feedback) ease-out;
+    box-shadow var(--duration-feedback) ease-out;
 }
 
 .accordion-button-cap {
@@ -686,10 +686,8 @@ h2.profile-kicker {
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     inset 0 -1px 0 rgba(0, 0, 0, 0.34),
     0 0 0 1px rgba(16, 20, 17, 0.28);
-  transform: translateY(0);
   transition:
     transform var(--duration-feedback) ease-out,
-    background-color var(--duration-feedback) ease-out,
     box-shadow var(--duration-feedback) ease-out,
     border-color var(--duration-feedback) ease-out;
 }
